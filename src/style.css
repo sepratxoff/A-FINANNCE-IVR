@@ -31,3 +31,8 @@
 @keyframes page-arrive{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:380px){.language .language-options button{min-width:54px}}
 @media(prefers-reduced-motion:reduce){.language-indicator,.language .language-options button,.menu-card,.choice,.button,.help-actions a,.photo,.back,.text-button,.copy,.scroll-hint{transition:none}.app{animation:none}}
+/* Give the brand and language selector their own breathing room. */
+.header-inner{gap:16px;min-height:76px}
+.brand{flex:0 1 155px;min-width:0;max-width:45%}
+.brand-logo{width:155px;max-width:100%;height:auto}
+@media(max-width:380px){.header-inner{gap:12px}.brand{flex:0 1 142px;max-width:44%}.brand-logo{width:142px}}
