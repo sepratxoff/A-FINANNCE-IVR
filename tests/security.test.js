@@ -37,3 +37,13 @@ test('magic link creation validates language, channel, TTL, base URL and token e
  assert.equal(calls,0);const before=Date.now();let res=response();await handler({method:'POST',headers:{authorization:'Bearer '+secret},body:{applicant_id:'sample',feature:'insurance-card',language:'en'}},res);assert.equal(res.statusCode,201);assert.equal(saved.target_feature,'insurance-card');assert.equal(saved.language,'en');assert.ok(Date.parse(saved.expires_at)>=before+19*60*1000);assert.ok(Date.parse(saved.expires_at)<=Date.now()+21*60*1000);
  process.env.NEXT_PUBLIC_APP_URL='http://example.com';res=response();await handler({method:'POST',headers:{authorization:'Bearer '+secret},body:{applicant_id:'sample'}},res);assert.equal(res.statusCode,503);assert.equal(calls,1);
 });
+
+test('GHL lookup forwards optional ZIP and returns RPC status unchanged',async()=>{
+ process.env.IVR_API_SECRET=secret;const calls=[];const result={match_status:'ambiguous_shared_phone',match_count:2};
+ const handler=lookup({isEnabled:()=>true,getDb:()=>({rpc:async(name,args)=>{calls.push({name,args});return {data:result,error:null}}})});
+ const req=body=>({method:'POST',headers:{authorization:'Bearer '+secret},body});let res=response();
+ await handler(req({phone:'(903) 555-1234'}),res);assert.deepEqual(res.data,result);assert.deepEqual(calls[0],{name:'lookup_caller_by_phone',args:{p_phone:'+19035551234',p_zip:null}});
+ res=response();await handler(req({phone:'9035551234',zip:' 01234 '}),res);assert.equal(calls[1].args.p_zip,'01234');
+ for(const zip of ['1234','12a45','12345-6789',12345,{},'123456']){res=response();await handler(req({phone:'9035551234',zip}),res);assert.equal(res.statusCode,400);assert.equal(res.data.error,'invalid_zip')}
+ assert.equal(calls.length,2);
+});
