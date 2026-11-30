@@ -24,3 +24,16 @@ test('session endpoint scopes every query to the signed applicant',async()=>{
  assert.equal(res.statusCode,200);assert.equal(res.data.authenticated,true);for(const table of ['applicants','policies','loans'])assert.ok(filters.some(([t,c,v])=>t===table&&c==='applicant_id'&&v==='customer-a'));
  const noSession=response();await handler({method:'GET',headers:{}},noSession);assert.deepEqual(noSession.data,{authenticated:false});
 });
+
+test('magic link ignores explicit prefetches without touching customer data',async()=>{
+ let calls=0;const handler=redeemMagic({isEnabled:()=>true,getDb:()=>{calls++;throw Error('must not consume')}});
+ const res=response();res.end=function(){this.ended=true;return this};await handler({method:'GET',headers:{'sec-purpose':'prefetch;prerender'},query:{token:newToken()}},res);
+ assert.equal(res.statusCode,204);assert.equal(res.ended,true);assert.equal(calls,0);assert.equal(res.headers['Set-Cookie'],undefined);
+});
+test('magic link creation validates language, channel, TTL, base URL and token expiry',async()=>{
+ process.env.IVR_API_SECRET=secret;process.env.NEXT_PUBLIC_APP_URL='https://example.com';let saved;let calls=0;
+ const handler=createMagic({isEnabled:()=>true,getDb:()=>({from:()=>({insert:async row=>{calls++;saved=row;return {error:null}}})})});
+ for(const bad of [{language:'xx'},{channel:'email'},{ttl_minutes:0},{ttl_minutes:61},{feature:'../bad'}]){let res=response();await handler({method:'POST',headers:{authorization:'Bearer '+secret},body:{applicant_id:'sample',...bad}},res);assert.equal(res.statusCode,400)}
+ assert.equal(calls,0);const before=Date.now();let res=response();await handler({method:'POST',headers:{authorization:'Bearer '+secret},body:{applicant_id:'sample',feature:'insurance-card',language:'en'}},res);assert.equal(res.statusCode,201);assert.equal(saved.target_feature,'insurance-card');assert.equal(saved.language,'en');assert.ok(Date.parse(saved.expires_at)>=before+19*60*1000);assert.ok(Date.parse(saved.expires_at)<=Date.now()+21*60*1000);
+ process.env.NEXT_PUBLIC_APP_URL='http://example.com';res=response();await handler({method:'POST',headers:{authorization:'Bearer '+secret},body:{applicant_id:'sample'}},res);assert.equal(res.statusCode,503);assert.equal(calls,1);
+});
