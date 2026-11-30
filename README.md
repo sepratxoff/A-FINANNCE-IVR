@@ -4,7 +4,7 @@ Spanish-first, bilingual mobile web preview with seven individual routes and `/q
 
 ## Public fictional fixtures
 
-The five demo profiles are in `public.greenlite_demo_accounts` in the current Greenlite Supabase project, deliberately readable by anonymous users. They are entirely fictional: **never insert real customer or personal information in this public table**. It is separate from the real customer tables, but it is in the same database, not a separate security boundary. In preview, choose “Use a test account” to select an account. The test profiles use the account views, including a fictional Allinsco assignment for Ana; no carrier is actually connected. Demo actions do not send requests or process payments.
+The five demo profiles are in `public.greenlite_demo_accounts` in the current Greenlite Supabase project, deliberately readable by anonymous users. They are entirely fictional: **never insert real customer or personal information in this public table**. It is separate from the real customer tables, but it is in the same database, not a separate security boundary. In preview, choose “Use a test account” to select an account. The test profiles use the account views, including a fictional Allinsco assignment for Ana; Ana’s test account links to the public Alinsco website, not a policy-specific magic link or authenticated carrier account. No credentials or sample policy details are sent automatically. Demo actions do not send requests or process payments.
 
 ## Important: preview only
 
