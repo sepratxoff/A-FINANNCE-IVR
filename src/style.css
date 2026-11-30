@@ -11,3 +11,10 @@
 /* Accessible, readable choices and validation on small screens. */
 .menu-text strong{font-size:17px;line-height:1.3}.menu-text small{font-size:13px;line-height:1.35;color:#52685a}.help-title strong{font-size:12px}.help-title small{font-size:11px;color:#596f61}.choice{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.35}.choice.chosen{border-width:2px}.choice:focus-visible,.menu-card:focus-visible,.button:focus-visible{outline:3px solid #0e7a43;outline-offset:2px}.form-error{background:#fef2f2;color:#a51d1d;border:1px solid #fecaca;border-radius:10px;padding:13px;font-size:13px;font-weight:700;line-height:1.4}.menu-card{min-height:80px}.help-actions a{min-height:48px}@media(max-width:380px){.menu-text strong{font-size:16px}.menu-text small{font-size:12px}}
 .scroll-hint{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:42px;height:42px;display:grid;place-items:center;border:1px solid #c9dfd0;border-radius:50%;background:#fff;color:#0e7a43;box-shadow:0 3px 12px #183d252b;cursor:pointer}.scroll-hint:hover{background:#edf8f0}.scroll-hint:focus-visible{outline:3px solid #0e7a43;outline-offset:2px}@media print{.scroll-hint{display:none}}
+/* Keep the welcome illustration separate from the greeting in both languages. */
+.welcome-copy{max-width:none;width:calc(100% - 100px)}
+.welcome-art{width:118px;height:118px;right:-10px;bottom:-10px}
+.art-circle{width:72px;height:72px;box-shadow:0 0 0 10px #d8eee0}
+.art-circle svg{width:40px;height:40px}
+.art-star{top:3px;left:6px;font-size:19px}.art-dot{top:35px;left:96px}
+@media(max-width:380px){.welcome-copy{width:calc(100% - 88px)}.welcome-art{width:106px;height:106px;right:-10px}.art-circle{width:64px;height:64px}.art-circle svg{width:36px;height:36px}.art-dot{left:86px}}
