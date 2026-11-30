@@ -5,13 +5,13 @@ import QRCode from 'qrcode';
 import './style.css';
 
 const items = [
- ['pay-insurance',CreditCard,'Pagar Seguro','Pague su póliza fácilmente','Pay Insurance','Make a policy payment','green'],
- ['renew-loan',RefreshCw,'Renovar Préstamo','Solicite su renovación','Renew Loan','Request a loan renewal','amber'],
- ['pay-loan',Banknote,'Pagar Préstamo','Pague de forma fácil','Pay Loan','Make a loan payment','amber'],
- ['apply-loan',FilePlus2,'Pedir Préstamo','Conozca cómo solicitarlo','Apply for Loan','Learn how to apply','amber'],
+ ['pay-insurance',CreditCard,'Pagar Seguro','Pague su seguro fácilmente','Pay Insurance','Pay your insurance easily','green'],
+ ['renew-loan',RefreshCw,'Renovar Préstamo','Pida renovar su préstamo','Renew Loan','Request a loan renewal','amber'],
+ ['pay-loan',Banknote,'Pagar Préstamo','Haga un pago fácilmente','Pay Loan','Make a payment easily','amber'],
+ ['apply-loan',FilePlus2,'Pedir Préstamo','Conozca cómo pedirlo','Apply for Loan','Learn how to apply','amber'],
  ['faq',CircleHelp,'Preguntas y Ayuda','Horarios, pagos y dudas','General FAQ','Hours, payments & answers','slate'],
- ['change-insurance',Car,'Cambiar Seguro','Carro, conductor o dirección','Change Insurance','Car, driver or address','green'],
- ['insurance-card',IdCard,'Tarjeta de Seguro','Ver o pedir su tarjeta de seguro','Get Insurance Card','View or get your insurance card','green']
+ ['change-insurance',Car,'Cambiar Seguro','Cambie carro, conductor o dirección','Change Insurance','Change car, driver or address','green'],
+ ['insurance-card',IdCard,'Tarjeta de Seguro','Vea o pida su tarjeta','Get Insurance Card','View or request your card','green']
 ];
 const phone='+19039385626';
 function App(){
