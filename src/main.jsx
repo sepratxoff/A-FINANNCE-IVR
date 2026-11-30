@@ -10,8 +10,8 @@ const items = [
  ['pay-loan',Banknote,'Pagar Préstamo','Pague de forma fácil','Pay Loan','Make a loan payment','amber'],
  ['apply-loan',FilePlus2,'Pedir Préstamo','Conozca cómo solicitarlo','Apply for Loan','Learn how to apply','amber'],
  ['faq',CircleHelp,'Preguntas y Ayuda','Horarios, pagos y dudas','General FAQ','Hours, payments & answers','slate'],
- ['change-insurance',Car,'Cambiar Seguro','Carro, conductor o dirección','Change Insurance','Car, driver or address','blue'],
- ['insurance-card',IdCard,'Tarjeta de Seguro','Ver o pedir su tarjeta de seguro','Get Insurance Card','View or get your insurance card','blue']
+ ['change-insurance',Car,'Cambiar Seguro','Carro, conductor o dirección','Change Insurance','Car, driver or address','green'],
+ ['insurance-card',IdCard,'Tarjeta de Seguro','Ver o pedir su tarjeta de seguro','Get Insurance Card','View or get your insurance card','green']
 ];
 const phone='+19039385626';
 function App(){
