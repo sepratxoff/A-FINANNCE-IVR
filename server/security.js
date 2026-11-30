@@ -36,3 +36,7 @@ export function getCookie(header,name='gl_session') {
   return matches.length===1?matches[0].slice(name.length+1):null;
 }
 export function cookie(value,maxAge=86400) { return `gl_session=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`; }
+export function otpHash(phone, code, secret) {
+  if (typeof secret !== 'string' || Buffer.byteLength(secret)<32 || !normalizePhone(phone) || !/^\d{6}$/.test(code)) throw new Error('OTP configuration unavailable');
+  return createHmac('sha256', secret).update('greenlite-otp-v1\0'+phone+'\0'+code).digest('hex');
+}

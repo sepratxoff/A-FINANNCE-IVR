@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
       __PUBLIC_SUPABASE_URL__: JSON.stringify(env.NEXT_PUBLIC_SUPABASE_URL || ''),
       __PUBLIC_SUPABASE_KEY__: JSON.stringify(key),
       __PUBLIC_APP_URL__: JSON.stringify(env.NEXT_PUBLIC_APP_URL || ''),
+      __PUBLIC_PHONE_OTP_ENABLED__: JSON.stringify(env.NEXT_PUBLIC_PHONE_OTP_ENABLED === 'true'),
     },
     server: { host: '0.0.0.0', allowedHosts: true },
     preview: { host: '0.0.0.0', allowedHosts: true },

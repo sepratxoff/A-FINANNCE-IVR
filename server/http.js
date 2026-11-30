@@ -10,3 +10,6 @@ export function setup(res){res.setHeader('Cache-Control','no-store, private');re
 export function body(req){if (!req.body || typeof req.body!=='object' || Array.isArray(req.body)) return {};return req.body;}
 export function fail(res,status,code){return res.status(status).json({ok:false,error:code});}
 export function method(req,res,expected){if(req.method!==expected){res.setHeader('Allow',expected);fail(res,405,'method_not_allowed');return false}return true;}
+export function sameOrigin(req) {
+  try { const origin=new URL(req.headers.origin);return origin.protocol==='https:' && origin.host===req.headers.host; } catch { return false; }
+}
