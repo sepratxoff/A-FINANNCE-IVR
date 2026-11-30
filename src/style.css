@@ -36,3 +36,4 @@
 .brand{flex:0 1 155px;min-width:0;max-width:45%}
 .brand-logo{width:155px;max-width:100%;height:auto}
 @media(max-width:380px){.header-inner{gap:12px}.brand{flex:0 1 142px;max-width:44%}.brand-logo{width:142px}}
+.claims-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #edf1ee;padding:12px 0;color:#304a39}.claims-row a{color:#0e7a43;font-weight:800;white-space:nowrap;padding:8px 0}
