@@ -2,6 +2,10 @@
 
 Spanish-first, bilingual mobile web preview with seven individual routes and `/qr-kit`. Run `npm install` and `npm run dev`; build with `npm run build`. Vercel rewrites are included for direct routes.
 
+## Public fictional fixtures
+
+The five demo profiles are in `public.greenlite_demo_accounts` in the current Greenlite Supabase project, deliberately readable by anonymous users. They are entirely fictional: **never insert real customer or personal information in this public table**. It is separate from the real customer tables, but it is in the same database, not a separate security boundary. In preview, choose “View demo example” to select an account. Demo actions do not send requests or process payments.
+
 ## Important: preview only
 
 This is not a production financial service. No customer data is stored, applications and uploads are not sent, and no payment, SMS verification, carrier, magic-link, or database integration is configured. Demo account details are fictional and are explicitly marked. The office number and hours are supplied by the project specification and should be verified before launch. Do not enter real sensitive information.
