@@ -18,3 +18,16 @@
 .art-circle svg{width:40px;height:40px}
 .art-star{top:3px;left:6px;font-size:19px}.art-dot{top:35px;left:96px}
 @media(max-width:380px){.welcome-copy{width:calc(100% - 88px)}.welcome-art{width:106px;height:106px;right:-10px}.art-circle{width:64px;height:64px}.art-circle svg{width:36px;height:36px}.art-dot{left:86px}}
+/* A clear, calm response to language selection and touch. */
+.language-options{position:relative;display:grid;grid-template-columns:1fr 1fr;isolation:isolate}
+.language-indicator{position:absolute;z-index:-1;top:0;bottom:0;left:0;width:50%;border-radius:20px;background:#0a5e33;transition:transform 220ms cubic-bezier(.2,.7,.3,1)}
+.language-options.is-english .language-indicator{transform:translateX(100%)}
+.language .language-options button{position:relative;min-width:61px;background:transparent;transition:color 180ms ease}
+.language .language-options button.active{background:transparent;color:#fff}
+.menu-card,.choice,.button,.help-actions a,.photo,.back,.text-button,.copy,.scroll-hint{transition:transform 140ms ease,background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease}
+.choice:active,.button:active,.help-actions a:active,.photo:active,.back:active,.text-button:active,.copy:active,.scroll-hint:active{transform:scale(.97)}
+.scroll-hint:active{transform:translateX(-50%) scale(.95)}
+.app{animation:page-arrive 180ms ease-out both}
+@keyframes page-arrive{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:380px){.language .language-options button{min-width:54px}}
+@media(prefers-reduced-motion:reduce){.language-indicator,.language .language-options button,.menu-card,.choice,.button,.help-actions a,.photo,.back,.text-button,.copy,.scroll-hint{transition:none}.app{animation:none}}
