@@ -11,6 +11,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "@vitejs/plugin-react": "latest",
+    "csv-parse": "^7.0.3",
     "lucide-react": "latest",
     "qrcode": "latest",
     "react": "latest",
