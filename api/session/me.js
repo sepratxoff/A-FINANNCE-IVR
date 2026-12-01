@@ -8,7 +8,7 @@ export function createHandler({getDb=admin,isEnabled=enabled}={}) {return async 
  db.from('policies').select('policy_number,status,effective_date,expiration_date,id_card_pdf_url,resolved_carrier_slug,carriers(carrier_name,customer_payment_url,customer_portal_url,payment_phone,claims_phone,quick_pay_fields)').eq('applicant_id',session.applicantId).eq('status','Active'),
  db.from('loans').select('loan_number,loan_type,balance,min_payment,next_due_date,renewal_eligible,payment_checkout_url,status').eq('applicant_id',session.applicantId).eq('status','Active')]);
  if(customer.error||policies.error||loans.error)throw new Error('database');if(!customer.data)return res.status(200).json({authenticated:false});
- return res.status(200).json({authenticated:true,customer:customer.data,active_policies:policies.data||[],active_loans:loans.data||[]});
+ return res.status(200).json({authenticated:true,expires_at:session.exp,customer:customer.data,active_policies:policies.data||[],active_loans:loans.data||[]});
  }catch{return fail(res,503,'service_unavailable')}
 };}
 export default createHandler();
