@@ -4,27 +4,53 @@ import {matchCustomer} from '../server/customer-match.js';
 import {customerSession} from '../server/customer-session.js';
 import {signSession} from '../server/security.js';
 
-function db(phones, applicants) {
-  return {from(table) { return {select() {
-    if (table === 'applicant_phones') return {
-      eq(_col, value) { return {limit: async () => ({data: phones.filter(p => p.phone_e164 === value), error:null})}; },
-      filter(_col, _op, pattern) { return {limit: async () => ({data: phones.filter(p => new RegExp(pattern).test(p.phone_raw || '')), error:null})}; }
-    };
-    return {in(_col, ids) { return {limit: async () => ({data: applicants.filter(a => ids.includes(a.applicant_id)), error:null})}; }};
-  }}; }};
+function db(directoryRows, error=null) {
+  const queries=[];
+  return {
+    queries,
+    from(table) {
+      return {select(columns) {
+        const filters={};
+        const query={
+          eq(column,value) { filters[column]=value; return query; },
+          limit: async count => ({
+            data: directoryRows.filter(row => Object.entries(filters).every(([column,value]) => row[column] === value)).slice(0,count),
+            error
+          })
+        };
+        queries.push({table,columns,filters});
+        return query;
+      }};
+    }
+  };
 }
+
 const phone='+19035550199';
-const a={applicant_id:'A',phone_e164:phone,phone_raw:'(903) 555-0199'};
-const person={applicant_id:'A',last_name:'García'};
-test('phone and accent-insensitive last name identify exactly one applicant',async()=>{
-  assert.deepEqual(await matchCustomer(db([a,a],[person]),'903.555.0199','  GARCIA  '),{applicantId:'A'});
-  assert.deepEqual(await matchCustomer(db([{...a,phone_e164:null}], [person]),phone,'garcía'),{applicantId:'A'});
-  assert.deepEqual(await matchCustomer(db([a],[{...person,last_name:'De  la   Cruz'}]),phone,'  de la cruz  '),{applicantId:'A'});
-  assert.equal(await matchCustomer(db([a],[person]),phone,'incorrect'),null);
-  assert.equal(await matchCustomer(db([],[]),phone,'garcia'),null);
-  assert.equal(await matchCustomer(db([a,{...a,applicant_id:'B',phone_e164:null}],[person,{applicant_id:'B',last_name:'Garcia'}]),phone,'garcia'),null);
-  assert.deepEqual(await matchCustomer(db([a,{...a,applicant_id:'B'}],[person,{applicant_id:'B',last_name:'Other'}]),phone,'garcia'),{applicantId:'A'});
-  assert.equal(await matchCustomer(db([a],[person]),'bad','garcia'),null);
+const row={applicant_id:'A',login_phone_e164:phone,last_name:'García',login_enabled:true};
+test('phone and accent-insensitive surname identify one applicant from the login directory',async()=>{
+  const duplicatePhoneRows=db([row,{...row}]);
+  assert.deepEqual(await matchCustomer(duplicatePhoneRows,'903.555.0199','  GARCIA  '),{applicantId:'A'});
+  assert.deepEqual(duplicatePhoneRows.queries[0],{
+    table:'applicant_login_directory',
+    columns:'applicant_id,last_name',
+    filters:{login_phone_e164:phone,login_enabled:true}
+  });
+  assert.deepEqual(await matchCustomer(db([row]),phone,'garcía'),{applicantId:'A'});
+  assert.deepEqual(await matchCustomer(db([{...row,last_name:'De  la   Cruz'}]),phone,'  de la cruz  '),{applicantId:'A'});
+});
+test('wrong surname, disabled login, and missing rows do not match',async()=>{
+  assert.equal(await matchCustomer(db([row]),phone,'incorrect'),null);
+  assert.equal(await matchCustomer(db([{...row,login_enabled:false}]),phone,'garcia'),null);
+  assert.equal(await matchCustomer(db([]),phone,'garcia'),null);
+  assert.equal(await matchCustomer(db([row]),'bad','garcia'),null);
+});
+test('shared phone is accepted only when surname leaves exactly one applicant',async()=>{
+  assert.deepEqual(await matchCustomer(db([row,{...row,applicant_id:'B',last_name:'Other'}]),phone,'garcia'),{applicantId:'A'});
+  assert.equal(await matchCustomer(db([row,{...row,applicant_id:'B',last_name:'Garcia'}]),phone,'garcia'),null);
+});
+test('directory errors fail closed and an over-cap phone set is rejected',async()=>{
+  await assert.rejects(matchCustomer(db([row],{}),phone,'garcia'),/lookup_unavailable/);
+  assert.equal(await matchCustomer(db(Array.from({length:1000},(_,i)=>({...row,applicant_id:`A${i}`}))),phone,'garcia'),null);
 });
 test('shared session helper ignores request identities and enforces fixed expiration',()=>{
   const secret='fake-test-session-secret-at-least-32-bytes';const token=signSession({applicantId:'A'},secret);
