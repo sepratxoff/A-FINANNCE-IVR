@@ -1,4 +1,10 @@
-# Phone and last-name sign-in — proposal, NOT APPLIED
+# Phone and last-name sign-in — draft, NOT ENABLED
+
+## Live database status (read-only inspection)
+
+The owner-supplied update reports that a revised rate-limit design was applied separately. Read-only inspection confirms `login_attempts` and `login_phone_locks` exist with RLS enabled and no anon/authenticated SELECT grant, and the three named rate-limit functions are executable by service_role but not anon or authenticated. This is not a complete security or concurrency audit. The SQL below is an older proposal, not the live definition; do not apply it. We did not apply a migration.
+
+Review required: live completion counts failures without taking the per-phone advisory lock used by reservation. Concurrent completions can each observe fewer than five committed failures and fail to create the fixed lock. Pending attempts trigger reservation blocking but do not themselves start a fixed 15-minute lock. Blocked requests insert a row even after the IP limit is exceeded, so unbounded blocked traffic can grow the table. Validate and correct these issues through a separately reviewed migration before enabling login; also verify retention scheduling and trusted client IP.
 
 **Do not merge or enable:** phone and last name are widely obtainable personal information, not proof of phone possession. This login would expose customer account details to someone who knows those details. Owner and security review are required before enabling even with rate limits. Magic-link wording is provisional and requires owner approval.
 
@@ -31,4 +37,4 @@ A future second-factor extension point belongs after the unique match and before
 Existing server: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_COOKIE_SECRET`, `GREENLITE_ENABLE_CUSTOMER_API`. Proposed server-only: `LOGIN_ATTEMPT_HASH_SECRET` and `GREENLITE_ENABLE_PHONE_LOGIN` (default off; neither is wired yet). Do not change Production variables. Never expose secrets via `NEXT_PUBLIC_`.
 
 ## Rollback and validation
-Before launch, test on an isolated Preview database only, with fake fixtures and a reliable trusted IP. Test limits, concurrency, lock expiry, raw-format and accented matching, timing, IVR regression, and seven signed-in features. Confirm proposed copy with the owner. Roll back by disabling the future phone-login flag, restoring the prior deployment, and separately reviewing removal or retention of the table and metadata; do not disrupt magic links. No migration has been applied.
+Before launch, test on an isolated Preview database only, with fake fixtures and a reliable trusted IP. Test limits, concurrency, lock expiry, raw-format and accented matching, timing, IVR regression, and seven signed-in features. Confirm proposed copy with the owner. Roll back by disabling the future phone-login flag, restoring the prior deployment, and separately reviewing removal or retention of the table and metadata; do not disrupt magic links. No migration was applied by this work; a revised rate-limit schema was applied separately as noted above.
