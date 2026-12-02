@@ -2,7 +2,7 @@
 
 **Do not merge or enable:** phone and last name are widely obtainable personal information, not proof of phone possession. This login would expose customer account details to someone who knows those details. Owner and security review are required before enabling even with rate limits. Magic-link wording is provisional and requires owner approval.
 
-Read-only aggregate inspection of `applicant_phones` found 5,987 rows: 5,985 non-null E.164 values, all in +1 plus ten digits format; all 5,987 raw values contain only phone punctuation/digits. No customer values were retrieved. Existing `normalizePhone` accepts ten-digit US numbers and eleven-digit US numbers beginning with 1. A complete matcher must consider normalized raw values even when another row has an E.164 match, deduplicate applicants, compare accent-insensitive trimmed names and reject zero or multiple matching applicants. The existing helper is a preliminary, unwired implementation and does not yet meet these requirements.
+Read-only aggregate inspection of `applicant_phones` found 5,987 rows: 5,985 non-null E.164 values, all in +1 plus ten digits format; all 5,987 raw values contain only phone punctuation/digits. No customer values were retrieved. Existing `normalizePhone` accepts ten-digit US numbers and eleven-digit US numbers beginning with 1. A complete matcher must consider normalized raw values even when another row has an E.164 match, deduplicate applicants, compare accent-insensitive trimmed names and reject zero or multiple matching applicants. The helper implements these comparisons but remains unwired and has only been tested with mock data; its raw-format query still needs Preview verification against PostgREST.
 
 ## Proposed migration SQL — NOT APPLIED
 
