@@ -1,9 +1,9 @@
 import {normalizePhone} from './security.js';
 
 const cleanName = value => typeof value === 'string'
-  ? value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLocaleLowerCase('en-US') : '';
+  ? value.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('en-US') : '';
 
-// Unwired until transactional rate limits and trusted-IP handling are available.
+// Login remains disabled until rate-limit and trusted-IP behavior is validated.
 export async function matchCustomer(db, phoneInput, lastName) {
   const phone = normalizePhone(phoneInput);
   const name = cleanName(lastName);

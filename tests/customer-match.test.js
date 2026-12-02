@@ -19,6 +19,7 @@ const person={applicant_id:'A',last_name:'García'};
 test('phone and accent-insensitive last name identify exactly one applicant',async()=>{
   assert.deepEqual(await matchCustomer(db([a,a],[person]),'903.555.0199','  GARCIA  '),{applicantId:'A'});
   assert.deepEqual(await matchCustomer(db([{...a,phone_e164:null}], [person]),phone,'garcía'),{applicantId:'A'});
+  assert.deepEqual(await matchCustomer(db([a],[{...person,last_name:'De  la   Cruz'}]),phone,'  de la cruz  '),{applicantId:'A'});
   assert.equal(await matchCustomer(db([a],[person]),phone,'incorrect'),null);
   assert.equal(await matchCustomer(db([],[]),phone,'garcia'),null);
   assert.equal(await matchCustomer(db([a,{...a,applicant_id:'B',phone_e164:null}],[person,{applicant_id:'B',last_name:'Garcia'}]),phone,'garcia'),null);
