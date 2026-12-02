@@ -1,8 +1,8 @@
 import {admin,enabled,setup,method,fail} from '../../server/http.js';
-import {verifySession,getCookie} from '../../server/security.js';
+import {customerSession} from '../../server/customer-session.js';
 export function createHandler({getDb=admin,isEnabled=enabled}={}) {return async function handler(req,res){
  setup(res);if(!method(req,res,'GET'))return;if(!isEnabled())return fail(res,503,'service_unavailable');
- const session=verifySession(getCookie(req.headers.cookie),process.env.SESSION_COOKIE_SECRET);if(!session)return res.status(200).json({authenticated:false});
+ const session=customerSession(req);if(!session)return res.status(200).json({authenticated:false});
  try{const db=getDb();const [customer,policies,loans]=await Promise.all([
  db.from('applicants').select('applicant_id,first_name,last_name,zip').eq('applicant_id',session.applicantId).maybeSingle(),
  db.from('policies').select('policy_number,status,effective_date,expiration_date,id_card_pdf_url,resolved_carrier_slug,carriers(carrier_name,customer_payment_url,customer_portal_url,payment_phone,claims_phone,quick_pay_fields)').eq('applicant_id',session.applicantId).eq('status','Active'),
