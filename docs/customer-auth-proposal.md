@@ -1,9 +1,34 @@
-# Shared customer authentication — design proposal, not applied
+# Phone and last-name sign-in — proposal, NOT APPLIED
 
-Current magic links issue the existing fixed 30-minute signed cookie. `customerSession` is the common guard for the two existing customer-data endpoints. A destination may only select navigation from `FEATURES`; it must never select identity. Existing customer-facing loan applications are previews, not protected submission routes. New customer actions must use the same guard and independently check ownership.
+**Do not merge or enable:** phone and last name are widely obtainable personal information, not proof of phone possession. This login would expose customer account details to someone who knows those details. Owner and security review are required before enabling even with rate limits. Magic-link wording is provisional and requires owner approval.
 
-The live `phone_otp_codes` table requires `code_hash` and does not bind applicant, destination, verification ID or an opaque challenge; do not repurpose it for Telnyx Verify. Proposed smallest isolated migration: a private RLS-enabled challenge table containing a unique hash of a random challenge cookie, applicant ID, stored phone, allowlisted destination, provider verification ID, created/expiry timestamps, attempt count and state, plus indexed, hashed rate-limit buckets for phone and trusted client IP. No plaintext OTP. Restrict all access and RPC execution to service role. Expire and purge metadata on a short retention schedule.
+Read-only aggregate inspection of `applicant_phones` found 5,987 rows: 5,985 non-null E.164 values, all in +1 plus ten digits format; all 5,987 raw values contain only phone punctuation/digits. No customer values were retrieved. Existing `normalizePhone` accepts ten-digit US numbers and eleven-digit US numbers beginning with 1. A complete matcher must consider normalized raw values even when another row has an E.164 match, deduplicate applicants, compare accent-insensitive trimmed names and reject zero or multiple matching applicants. The existing helper is a preliminary, unwired implementation and does not yet meet these requirements.
 
-Implement atomic DB operations for issuance cooldown and phone/IP/global quotas, reserving a verification attempt before external calls, and a compare-and-set consumed transition after an explicit Telnyx acceptance. Concurrent successes must yield exactly one session. Handle unknown/mismatch/ambiguous paths with indistinguishable responses, timing and rate accounting. Use an HttpOnly Secure SameSite challenge cookie and verify same-origin requests. Recheck account association on verify. Use a reliable trusted proxy IP strategy; if unavailable, fail closed, not a spoofable forwarded header. Review provider timeout and retry races, the safety of replacing existing challenges, quotas, retention and abandoned pending attempts. Avoid secrets, phones, codes and payloads in logs.
+## Proposed migration SQL — NOT APPLIED
 
-No migration or code invoking this design has been applied. Staging concurrency, security, SMS delivery, generic-response timing, trusted-IP and abuse controls require verification before deployment. Telnyx configuration: server-only TELNYX_API_KEY and TELNYX_VERIFY_PROFILE_ID; existing SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL, SESSION_COOKIE_SECRET and GREENLITE_ENABLE_CUSTOMER_API also required. Separate feature flags must default off until reviewed. Verify profile should be set to five minutes where supported.
+This is an initial table proposal, **not a complete migration**: transaction-safe reservation/completion RPCs, retention, indexes under production load, and deployment tests must be designed and reviewed before it can enforce the requested limits. Do not apply this alone and do not turn on the login without those controls.
+
+```sql
+create table public.login_attempts (
+  id bigint generated always as identity primary key,
+  phone_hash text not null check (phone_hash ~ '^[0-9a-f]{64}$'),
+  ip_hash text not null check (ip_hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  outcome text not null check (outcome in ('pending', 'failure', 'success', 'locked'))
+);
+alter table public.login_attempts enable row level security;
+revoke all on public.login_attempts from public, anon, authenticated;
+revoke all on sequence public.login_attempts_id_seq from public, anon, authenticated;
+create index login_attempts_phone_time on public.login_attempts (phone_hash, created_at desc);
+create index login_attempts_ip_time on public.login_attempts (ip_hash, created_at desc);
+```
+
+Use domain-separated HMAC-SHA256 with a dedicated server-only secret. Do not log or store raw identifiers, inputs, applicant IDs, or session tokens. The IP must come from a verified trusted platform source; fail closed if unavailable. Reserve attempts atomically across instances (including concurrent requests) before matching; enforce 20 IP attempts/hour and a 15-minute lock starting on the fifth phone failure in 15 minutes. Locked attempts must not extend the phone lock unintentionally. Pending attempts must prevent concurrency bypass and recover safely from failures. Generic responses and similar timing must be verified; infrastructure errors must fail closed. RPCs must be service-role-only and RLS stay enabled. Choose and test a retention policy before rollout.
+
+A future second-factor extension point belongs after the unique match and before session issuance; no provider implementation is part of this task. The existing signed session is HTTP-only, secure, SameSite=Lax and fixed at 30 minutes; existing logout clears it. The current two-option screen is only a non-collecting preview and phone login cannot issue sessions.
+
+## Required configuration (names only)
+Existing server: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_COOKIE_SECRET`, `GREENLITE_ENABLE_CUSTOMER_API`. Proposed server-only: `LOGIN_ATTEMPT_HASH_SECRET` and `GREENLITE_ENABLE_PHONE_LOGIN` (default off; neither is wired yet). Do not change Production variables. Never expose secrets via `NEXT_PUBLIC_`.
+
+## Rollback and validation
+Before launch, test on an isolated Preview database only, with fake fixtures and a reliable trusted IP. Test limits, concurrency, lock expiry, raw-format and accented matching, timing, IVR regression, and seven signed-in features. Confirm proposed copy with the owner. Roll back by disabling the future phone-login flag, restoring the prior deployment, and separately reviewing removal or retention of the table and metadata; do not disrupt magic links. No migration has been applied.

@@ -1,14 +1,13 @@
 import React,{useState} from 'react';
-import {LockKeyhole,Phone,MessageCircle} from 'lucide-react';
-export default function PhoneGate({t,lang,onSignedIn,wa}){
- const [phone,setPhone]=useState(''),[code,setCode]=useState(''),[stage,setStage]=useState('phone'),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const messages={phone:['Ingrese los 10 dígitos de su teléfono.','Enter your 10-digit phone number.'],code:['Ingrese el código de 6 dígitos.','Enter the 6-digit code.'],invalid:['El código no es válido o venció. Inténtelo de nuevo o llámenos.','The code is invalid or expired. Try again or call us.'],unavailable:['No pudimos completar la operación. Inténtelo de nuevo o llámenos.','We couldn’t complete the request. Try again or call us.']};
- async function submit(event){event.preventDefault();setError('');if(busy)return;
-  if(stage==='phone'&&phone.replace(/\D/g,'').length!==10){setError('phone');return}if(stage==='code'&&!/^\d{6}$/.test(code)){setError('code');return}setBusy(true);
-  try{const response=await fetch(stage==='phone'?'/api/auth/request-otp':'/api/auth/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(stage==='phone'?{phone,lang}:{phone,code})});
-   if(!response.ok){setError(stage==='code'&&response.status===400?'invalid':'unavailable');return}if(stage==='phone'){setStage('code');return}
-   const current=await fetch('/api/session/me',{credentials:'same-origin',cache:'no-store'});if(!current.ok)throw Error();const session=await current.json();if(session.authenticated!==true)throw Error();onSignedIn(session);
-  }catch{setError('unavailable')}finally{setBusy(false)}
- }
- return <div className="panel gate"><div className="round-icon"><LockKeyhole size={24}/></div><h2>{stage==='phone'?t('Ingrese su teléfono','Enter your phone number'):t('Ingrese su código','Enter your code')}</h2><p>{stage==='phone'?t('Le enviaremos un código por mensaje de texto si encontramos su cuenta.','We’ll text a code if we can find your account.'):t('Si no recibe un código, llámenos para ayudarle.','If you don’t receive a code, call us for help.')}</p><form onSubmit={submit}><label htmlFor="gate-phone">{t('Teléfono celular','Cell phone')}</label><input id="gate-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>{setPhone(e.target.value);setError('')}} placeholder="(903) 555-1234" disabled={stage==='code'||busy}/>{stage==='code'&&<><label htmlFor="gate-code">{t('Código de 6 dígitos','6-digit code')}</label><input id="gate-code" className="input" inputMode="numeric" autoComplete="one-time-code" value={code} maxLength={6} onChange={e=>{setCode(e.target.value.replace(/\D/g,''));setError('')}} disabled={busy}/></>}{error&&<div className="form-error" role="alert">{t(...messages[error])}</div>}<button className="button" disabled={busy}>{busy?t('Un momento...','Please wait...'):stage==='phone'?t('Enviar código por SMS','Send SMS code'):t('Confirmar código','Confirm code')}</button></form>{stage==='code'&&<button className="text-button" onClick={()=>{setStage('phone');setCode('');setError('')}}>{t('Intentar otro número','Try another number')}</button>}<a className="button secondary" href="tel:+19039385626"><Phone size={18}/>{t('Llamar a la oficina','Call the office')}</a><a className="text-button" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={17}/> {t('Pedir ayuda por WhatsApp','Get help on WhatsApp')}</a></div>;
+import {LockKeyhole,Phone} from 'lucide-react';
+// UI preview only. Do not accept customer details until abuse controls are in place.
+export default function PhoneGate({t}){
+ const [option,setOption]=useState('');
+ return <section className="panel gate"><div className="round-icon"><LockKeyhole size={24}/></div>
+ <h2>{t('Entrar a su cuenta','Sign in to your account')}</h2>
+ <button className="button" type="button" onClick={()=>setOption('phone')}>{t('Entrar con teléfono y apellido','Sign in with phone and last name')}</button>
+ <button className="button secondary" type="button" onClick={()=>setOption('magic')}>{t('Enlace mágico','Magic link')}</button>
+ {option==='phone'&&<p role="status">{t('El acceso por teléfono y apellido aún no está disponible. Llame a la oficina para recibir ayuda.','Phone and last name sign-in is not available yet. Please call the office for help.')}</p>}
+ {option==='magic'&&<p role="status">{t('Si recibió un enlace de Greenlite, ábralo para entrar. Para recibir ayuda, llame a la oficina.','If you received a Greenlite link, open it to sign in. Call the office for help.')}</p>}
+ <a className="button secondary" href="tel:+19039385626"><Phone size={18}/>{t('Llamar a la oficina','Call the office')}</a></section>;
 }
