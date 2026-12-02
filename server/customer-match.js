@@ -10,7 +10,7 @@ export async function matchCustomer(db, phoneInput, lastName) {
   if (!phone || !name || typeof lastName !== 'string' || lastName.length > 128) return null;
 
   const directory = await db.from('applicant_login_directory')
-    .select('applicant_id,last_name')
+    .select('applicant_id,first_name,last_name')
     .eq('login_phone_e164', phone)
     .eq('login_enabled', true)
     .limit(1000);
@@ -18,11 +18,30 @@ export async function matchCustomer(db, phoneInput, lastName) {
   // Avoid accepting a potentially incomplete set if an unusually shared phone hits the cap.
   if (directory.data.length >= 1000) return null;
 
-  const matching = [...new Set(directory.data
-    .filter(row => cleanName(row.last_name) === name)
+  const candidates = directory.data.filter(row => cleanName(row.last_name) === name
+    && typeof row.applicant_id === 'string' && row.applicant_id);
+  const applicantIds = [...new Set(candidates.map(row => row.applicant_id))];
+  if (!applicantIds.length) return null;
+  if (applicantIds.length === 1) return {applicantId: applicantIds[0]};
+
+  // Repeated source records for the same phone and full name may represent a
+  // closed/expired account plus its current record. Never merge different people.
+  const fullNames = new Set(candidates.map(row => `${cleanName(row.first_name)}\u0000${cleanName(row.last_name)}`));
+  if (fullNames.size !== 1 || candidates.some(row => !cleanName(row.first_name))) return null;
+
+  const activePolicies = await db.from('policies')
+    .select('applicant_id')
+    .in('applicant_id', applicantIds)
+    .eq('status', 'Active')
+    .limit(1000);
+  if (activePolicies.error || !Array.isArray(activePolicies.data)) throw Error('lookup_unavailable');
+  if (activePolicies.data.length >= 1000) return null;
+
+  const activeApplicantIds = [...new Set(activePolicies.data
     .map(row => row.applicant_id)
-    .filter(id => typeof id === 'string' && id))];
-  if (matching.length !== 1) return null;
-  // Future second-factor extension point: verify possession before issuing a session.
-  return {applicantId: matching[0]};
+    .filter(id => applicantIds.includes(id)))];
+  // Resolve duplicate IDs only when the matching full name has exactly one
+  // applicant with an active policy. No active or multiple active IDs stay closed.
+  if (activeApplicantIds.length !== 1) return null;
+  return {applicantId: activeApplicantIds[0]};
 }
