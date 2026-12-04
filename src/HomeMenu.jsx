@@ -1,0 +1,118 @@
+import React from 'react';
+import {
+  Banknote,
+  Car,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  CreditCard,
+  FilePlus2,
+  IdCard,
+  RefreshCw,
+} from 'lucide-react';
+
+// Keep route metadata in one place for the home menu, page headings, and QR kit.
+export const items = [
+  ['pay-insurance', CreditCard, 'Pagar mi seguro', 'Revise sus opciones de pago', 'Pay insurance', 'Review your payment options', 'green'],
+  ['renew-loan', RefreshCw, 'Renovar mi préstamo', 'Solicite renovar su préstamo', 'Renew my loan', 'Request a loan renewal', 'amber'],
+  ['pay-loan', Banknote, 'Pagar mi préstamo', 'Revise su saldo y opciones de pago', 'Pay my loan', 'Review your balance and payment options', 'amber'],
+  ['apply-loan', FilePlus2, 'Conocer opciones de préstamo', 'Comuníquese con nuestra oficina', 'Ask about a loan', 'Contact our office about loan options', 'amber'],
+  ['faq', CircleHelp, 'Preguntas frecuentes', 'Horarios, pagos y ayuda', 'Frequently asked questions', 'Hours, payments and help', 'slate'],
+  ['change-insurance', Car, 'Solicitar un cambio', 'Pida actualizar su póliza', 'Request a policy change', 'Ask us to update your policy', 'green'],
+  ['insurance-card', IdCard, 'Ver mi tarjeta de seguro', 'Vea o solicite una copia', 'View my insurance card', 'View or request a copy', 'green'],
+];
+
+const primaryRoutes = ['pay-insurance', 'insurance-card', 'change-insurance'];
+const loanRoutes = ['pay-loan', 'renew-loan', 'apply-loan'];
+const helpRoutes = ['faq'];
+
+function MenuCard({ item, t, onNavigate }) {
+  const [slug, Icon, spanish, spanishDescription, english, englishDescription, color] = item;
+
+  return (
+    <button
+      type="button"
+      className="menu-card"
+      data-route={slug}
+      onClick={() => onNavigate('/' + slug)}
+    >
+      <span className={'tile ' + color} aria-hidden="true">
+        <Icon size={24} strokeWidth={2} />
+      </span>
+      <span className="menu-text">
+        <strong>{t(spanish, english)}</strong>
+        <small>{t(spanishDescription, englishDescription)}</small>
+      </span>
+      <ChevronRight className="chevron" size={20} aria-hidden="true" />
+    </button>
+  );
+}
+
+function MenuGroup({ icon: Icon, color, title, description, count, items: groupItems, t, onNavigate }) {
+  return (
+    <details className="home-menu-group">
+      <summary className="home-menu-summary">
+        <span className={'home-group-icon ' + color} aria-hidden="true">
+          <Icon size={21} />
+        </span>
+        <span className="home-group-copy">
+          <strong>{t(title[0], title[1])}</strong>
+          <small>{t(description[0], description[1])}</small>
+        </span>
+        <span className="home-group-count">{t(count[0], count[1])}</span>
+        <ChevronDown className="home-group-chevron" size={20} aria-hidden="true" />
+      </summary>
+      <div className="menu home-menu-sublist">
+        {groupItems.map((item) => (
+          <MenuCard key={item[0]} item={item} t={t} onNavigate={onNavigate} />
+        ))}
+      </div>
+    </details>
+  );
+}
+
+export default function HomeMenu({ t, onNavigate }) {
+  const findRoutes = (routes) => routes.map((slug) => items.find((item) => item[0] === slug)).filter(Boolean);
+  const primaryItems = findRoutes(primaryRoutes);
+  const loanItems = findRoutes(loanRoutes);
+  const helpItems = findRoutes(helpRoutes);
+
+  return (
+    <div className="home-menu">
+      <section className="home-menu-section" aria-labelledby="common-actions-title">
+        <div className="section-label">
+          <h2 id="common-actions-title" className="section-label-title">
+            {t('ACCIONES FRECUENTES', 'COMMON TASKS')}
+          </h2>
+          <span>{t('3 opciones', '3 actions')}</span>
+        </div>
+        <div className="menu">
+          {primaryItems.map((item) => (
+            <MenuCard key={item[0]} item={item} t={t} onNavigate={onNavigate} />
+          ))}
+        </div>
+      </section>
+
+      <MenuGroup
+        icon={Banknote}
+        color="amber"
+        title={['Préstamos', 'Loans']}
+        description={['Pagos, renovaciones y más', 'Payments, renewals and more']}
+        count={['3 opciones', '3 options']}
+        items={loanItems}
+        t={t}
+        onNavigate={onNavigate}
+      />
+      <MenuGroup
+        icon={CircleHelp}
+        color="slate"
+        title={['Ayuda', 'Help']}
+        description={['Preguntas y respuestas', 'Questions and answers']}
+        count={['1 opción', '1 option']}
+        items={helpItems}
+        t={t}
+        onNavigate={onNavigate}
+      />
+    </div>
+  );
+}
