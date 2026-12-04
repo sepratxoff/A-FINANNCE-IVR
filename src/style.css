@@ -57,3 +57,105 @@
 .legal-links a:focus-visible{outline:2px solid #0e7a43;outline-offset:2px;border-radius:2px}
 @media(max-width:380px){.legal-links{column-gap:10px;row-gap:0;font-size:10px}}
 @media print{.legal-links{display:none!important}}
+
+/* Phone-first home: keep the three common tasks visible and fold secondary groups. */
+.section-label-title{margin:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit}
+.home-menu{display:grid;gap:10px}
+.home-menu-section .section-label{margin-bottom:10px}
+.home-menu-group{background:#fff;border:1px solid #e2eae4;border-radius:16px;overflow:hidden;box-shadow:0 3px 9px #183d2508}
+.home-menu-summary{min-height:76px;padding:12px 14px;display:flex;align-items:center;gap:11px;cursor:pointer;list-style:none}
+.home-menu-summary::-webkit-details-marker{display:none}
+.home-menu-summary:focus-visible{outline:3px solid #0e7a43;outline-offset:-4px}
+.home-group-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:13px}
+.home-group-icon.amber{background:#fff4e1;color:#c87d15}
+.home-group-icon.slate{background:#edf2f0;color:#506a5a}
+.home-group-copy{display:grid;gap:4px;flex:1;min-width:0}
+.home-group-copy strong{font-size:15px;line-height:1.3;color:#172a20}
+.home-group-copy small{font-size:12px;line-height:1.4;color:#52685a;overflow-wrap:anywhere}
+.home-group-count{font-size:11px;font-weight:700;color:#52685a;white-space:nowrap}
+.home-group-chevron{flex:none;color:#0e7a43;transition:transform 180ms ease}
+.home-menu-group[open] .home-group-chevron{transform:rotate(180deg)}
+.home-menu-sublist{gap:8px;padding:0 12px 12px}
+.home-menu-sublist .menu-card{box-shadow:none}
+
+/* Keep policy data and actions readable without horizontal scrolling. */
+.data-row>span{min-width:0;overflow-wrap:anywhere}
+.data-row strong{overflow-wrap:anywhere;line-height:1.35}
+.payment-destination{font-size:12px;line-height:1.5;color:#52685a;margin:14px 0 8px}
+.payment-explainer{display:flex;align-items:flex-start;gap:8px;padding:12px;margin:12px 0;background:#f1f8f3;border:1px solid #dcefe1;border-radius:11px;color:#405c49;font-size:12px;line-height:1.5}
+.payment-explainer svg{flex:none;margin-top:1px;color:#0e7a43}
+.card-document h2{margin-bottom:8px}
+.card-document .button{margin-bottom:0}
+.card-document .button+.button{margin-top:8px}
+.policy-heading-copy{display:grid;min-width:0;overflow-wrap:anywhere}
+.policy-heading-copy strong{font-size:15px;line-height:1.35;margin-top:5px}
+.policy-heading-copy small{font-size:12px;color:#52685a;line-height:1.4;margin-top:4px}
+.policy-accordion summary{min-width:0}
+.policy-content .data-row{align-items:flex-start}
+.policy-content .data-row .copy{flex:none}
+
+/* The fixed support control is compact by default and expands on demand. */
+.help-inner{padding:8px max(20px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-right))}
+.help-main{display:flex;align-items:center;gap:6px;min-height:44px}
+.help-toggle{min-width:0;min-height:44px;flex:1 1 auto;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 3px;border:0;background:transparent;color:#14291f;text-align:left}
+.help-toggle strong{font-size:12px;line-height:1.3;white-space:nowrap}
+.help-toggle-icon,.help-toggle-chevron{flex:none;color:#0e7a43}
+.help-toggle-chevron{margin-left:auto;transition:transform 180ms ease}
+.help-toggle[aria-expanded="true"] .help-toggle-chevron{transform:rotate(180deg)}
+.help-actions{display:flex;align-items:center;gap:6px;flex:none}
+.help-actions a{height:auto;min-height:44px;padding:0 10px;white-space:nowrap;border-radius:10px;font-size:12px}
+.help-details{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;border-top:1px solid #edf1ee;margin-top:6px;padding:8px 2px 2px;color:#52685a;font-size:11px;line-height:1.45}
+.help-details strong{color:#304a39}
+.help-toggle:focus-visible,.help-actions a:focus-visible{outline:3px solid #0e7a43;outline-offset:2px}
+
+/* Sign-in support stays reachable and the form remains comfortable to use on phones. */
+.login-help{align-items:flex-start}
+.login-help-label{display:flex;align-items:center;gap:6px;min-height:44px;line-height:1.4}
+.login-help-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.login-help-actions a{justify-content:center;padding:4px 5px;white-space:nowrap}
+.login-help-actions a:focus-visible{outline:3px solid #0e7a43;outline-offset:2px}
+
+/* The loan route is information-only until a real application flow exists. */
+.loan-info-heading{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.loan-info-heading h2{margin:0;line-height:1.35}
+.loan-info-icon{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:13px;background:#fff4e1;color:#c87d15}
+.loan-info>p{font-size:13px;line-height:1.6;color:#52685a;margin:0 0 12px}
+.loan-info-actions .button{margin-bottom:0}
+.loan-info-actions .button+.button{margin-top:8px}
+
+/* Slightly larger legal targets and safe-area spacing on narrow touch screens. */
+.legal-links{font-size:12px;line-height:1.5;gap:4px 12px}
+.legal-links a{min-height:40px;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:380px){
+  .help-inner{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .help-main{gap:4px}
+  .help-toggle{gap:4px;padding-inline:1px}
+  .help-toggle strong{font-size:11px}
+  .help-toggle-icon,.help-toggle-chevron{width:15px;height:15px}
+  .help-actions{gap:4px}
+  .help-actions a{padding-inline:7px;font-size:11px;gap:4px}
+  .help-actions a svg{width:15px;height:15px}
+  .home-menu-summary{gap:8px;padding-inline:11px}
+  .home-group-count{font-size:10px}
+  .home-menu-sublist{padding-inline:8px}
+  .login-panel{padding:16px}
+  .login-help{gap:4px}
+  .legal-links{font-size:12px;column-gap:10px;row-gap:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-group-chevron,.help-toggle-chevron{transition:none}
+}
+.help-details[hidden]{display:none}
+.header{padding-top:env(safe-area-inset-top)}
+.eyebrow{font-size:10px;line-height:1.4}
+.location{font-size:10px;line-height:1.4;flex-wrap:wrap}
+.section-label{font-size:11px;line-height:1.4;letter-spacing:.7px}
+.home-foot{font-size:12px;line-height:1.45;color:#52685a}
+.mini-label{font-size:10px}
+.help-details{font-size:12px}
+.app{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.header-inner{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+@media(max-width:380px){
+  .app{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .header-inner{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+}

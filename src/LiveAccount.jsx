@@ -1,45 +1,394 @@
-import React,{useState} from 'react';
-import {Copy, ExternalLink, Phone, MessageCircle, ChevronDown} from 'lucide-react';
-import {safeHttps,safePhone,formatMoney} from './live-utils.js';
+import React, { useState } from 'react';
+import { Copy, Download, ExternalLink, Phone, MessageCircle, ChevronDown } from 'lucide-react';
+import { safeHttps, safePhone, formatMoney, formatDate } from './live-utils.js';
 import ServiceRequest from './ServiceRequest.jsx';
 
-export default function LiveAccount({route,session,t,wa,lang,sample=false}) {
- const [simulated,setSimulated]=useState(false); const [index,setIndex]=useState(0); const [copied,setCopied]=useState('');
- const policies=Array.isArray(session.active_policies)?session.active_policies:[];
- const loans=Array.isArray(session.active_loans)?session.active_loans:[];
- const policy=policies[Math.min(index,policies.length-1)]; const carrier=policy?.carriers||{};
- const loan=loans[Math.min(index,loans.length-1)];
- const showLoan=['pay-loan','renew-loan'].includes(route), collection=showLoan?loans:policies;
- const copy=async (v)=>{try{await navigator.clipboard.writeText(v);setCopied(v);setTimeout(()=>setCopied(''),1800)}catch{setCopied('')}};
- const help=<div className="panel"><p>{t('Llame a la oficina o escríbanos por WhatsApp para recibir ayuda.','Call the office or message us on WhatsApp for help.')}</p><a className="button" href="tel:+19039385626"><Phone size={18}/>{t('Llamar a la oficina','Call the office')}</a><a className="button secondary" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18}/>WhatsApp</a></div>;
- if(!collection.length)return <><div className="panel"><h2>{showLoan?t('No encontramos un préstamo activo','We couldn’t find an active loan'):t('No encontramos una póliza activa','We couldn’t find an active policy')}</h2><p>{t('Estamos aquí para ayudarle.','We’re here to help.')}</p></div>{route==='renew-loan'&&(sample||__PUBLIC_SERVICE_REQUESTS_ENABLED__)&&<ServiceRequest type="renew_loan" t={t} lang={lang} sample={sample}/>}{help}</>;
- if(route==='pay-insurance')return <><div className="insurance-policies">{policies.map((item,i)=><InsurancePaymentPolicy key={(item.policy_number||'policy')+'-'+i} policy={item} customer={session.customer} t={t} sample={sample} expandable={policies.length>1} defaultOpen={i===0} />)}</div>{help}</>;
- const selector=collection.length>1&&<div className="choices" role="group" aria-label={showLoan?t('Seleccione un préstamo','Select a loan'):t('Seleccione una póliza','Select a policy')}>{collection.map((item,i)=><button className={'choice '+(index===i?'chosen':'')} aria-pressed={index===i} key={(item.loan_number||item.policy_number||'item')+i} onClick={()=>setIndex(i)}>{showLoan?item.loan_number:item.policy_number}</button>)}</div>;
- if(showLoan){const payment=safeHttps(loan.payment_checkout_url);return <>{selector}<div className="panel"><span className="mini-label">{t('SU PRÉSTAMO','YOUR LOAN')}</span><h2>{loan.loan_number}</h2>{formatMoney(loan.balance)&&<div className="data-row"><span>{t('Saldo','Balance')}<strong>{formatMoney(loan.balance)}</strong></span></div>}{formatMoney(loan.min_payment)&&<div className="data-row"><span>{t('Pago sugerido','Suggested payment')}<strong>{formatMoney(loan.min_payment)}</strong></span></div>}{loan.next_due_date&&<div className="data-row"><span>{t('Próximo pago','Next payment')}<strong>{loan.next_due_date}</strong></span></div>}</div>{route==='renew-loan'&&(sample||__PUBLIC_SERVICE_REQUESTS_ENABLED__)&&<ServiceRequest type="renew_loan" t={t} lang={lang} sample={sample}/>} {route==='pay-loan'&&sample?<button className="button" onClick={()=>setSimulated(true)}>{t('Probar pago','Test payment')}</button>:route==='pay-loan'&&payment?<a className="button" href={payment} target="_blank" rel="noopener noreferrer">{t('Ir a pagar préstamo','Go to loan payment')} <ExternalLink size={17}/></a>:(route==='pay-loan'||(!sample&&!__PUBLIC_SERVICE_REQUESTS_ENABLED__))?<div className="notice">{route==='renew-loan'?t('Para consultar sobre una renovación, comuníquese con nuestra oficina.','To ask about a renewal, contact our office.'):t('El pago en línea no está disponible.','Online payment is unavailable.')}</div>:null}{simulated&&<div className="notice" role="status">{t('Pago de prueba: no se procesó ningún pago.','Test payment: no payment was processed.')}</div>}{help}</>}
- const payment=safeHttps(carrier.customer_payment_url),portal=safeHttps(carrier.customer_portal_url),paymentPhone=safePhone(carrier.payment_phone);
- const rows=[['policy_number',t('Número de póliza','Policy number'),policy.policy_number],['zip',t('Código postal (ZIP)','ZIP code'),session.customer?.zip],['last_name',t('Apellido','Last name'),session.customer?.last_name]].filter(([,,value])=>typeof value==='string'&&value.trim());
- return <>{selector}<div className="panel"><div className="panel-top"><div><span className="mini-label">{t('SU PÓLIZA','YOUR POLICY')}</span><h2>{carrier.carrier_name||t('Aseguradora','Insurance company')}</h2>{session.customer?.first_name&&<p>{t('Hola, ','Hello, ')}{session.customer.first_name}</p>}</div><span className="status">{t('Activa','Active')}</span></div>{(route==='pay-insurance'||route==='insurance-card'?rows:[['policy_number',t('Número de póliza','Policy number'),policy.policy_number]]).map(([key,label,value])=><div className="data-row" key={key}><span>{label}<strong>{value}</strong></span><button className="copy" onClick={()=>copy(value)}><Copy size={15}/>{copied===value?t('¡Copiado!','Copied!'):t('Copiar','Copy')}</button></div>)}{(route==='insurance-card'||route==='pay-insurance')&&<div className="data-row"><span>{t('Vigencia','Policy dates')}<strong>{policy.effective_date||'—'} – {policy.expiration_date||'—'}</strong></span></div>}</div>
- {route==='pay-insurance'&&!sample&&payment&&<p className="security">{t('El pago se realiza en el sitio oficial de su aseguradora, no en Greenlite.','Payment is made on your insurance company’s official website, not on Greenlite.')}</p>}
- {route==='pay-insurance'&&sample&&payment&&<div className="notice">{t('Se abrirá el sitio real de Alinsco. Esta póliza es ficticia; no se inicia sesión automáticamente y puede ser rechazada. No ingrese datos bancarios para esta prueba.','The real Alinsco site will open. This policy is fictional; it will not sign in automatically and may be rejected. Do not enter payment details for this test.')}</div>}
- {route==='pay-insurance'&&(sample&&payment?<a className="button" href={payment} target="_blank" rel="noopener noreferrer">{t('Abrir sitio de Alinsco','Open Alinsco website')} <ExternalLink size={17}/></a>:sample?<div className="notice">{t('No hay un sitio de pago configurado para esta cuenta de prueba.','No payment website is configured for this test account.')}</div>:payment?<a className="button" href={payment} target="_blank" rel="noopener noreferrer">{t('Ir a pagar seguro','Go to insurance payment')} <ExternalLink size={17}/></a>:<div className="notice">{t('El pago en línea no está disponible.','Online payment is unavailable.')}</div>)}
- {route==='pay-insurance'&&paymentPhone&&<a className="button secondary" href={'tel:'+paymentPhone}><Phone size={18}/>{t('Pagar por teléfono','Pay by phone')}</a>}
- {route==='insurance-card'&&<>{(sample||__PUBLIC_SERVICE_REQUESTS_ENABLED__)?<ServiceRequest key={policy.policy_number} type="id_card_request" policy={policy.policy_number} t={t} lang={lang} sample={sample}/>:<div className="notice">{t('Para pedir su tarjeta de seguro, comuníquese con nuestra oficina.','To request your insurance card, contact our office.')}</div>}{portal&&<a className="button secondary" href={portal} target="_blank" rel="noopener noreferrer">{t('Abrir portal de mi aseguradora','Open insurance company portal')} <ExternalLink size={17}/></a>}</>}
- {route==='change-insurance'&&((sample||__PUBLIC_SERVICE_REQUESTS_ENABLED__)?<ServiceRequest key={policy.policy_number} type="change_insurance" policy={policy.policy_number} t={t} lang={lang} sample={sample}/>:<div className="notice">{t('Para solicitar un cambio, comuníquese con nuestra oficina. El cambio estará activo cuando un agente se lo confirme.','To request a change, contact our office. The change is active only after an agent confirms it.')}</div>)}{simulated&&<div className="notice" role="status">{t('Pago de prueba: no se procesó ningún pago.','Test payment: no payment was processed.')}</div>}{help}</>;
+const officePhone = '+19039385626';
+
+function formatPolicyDates(policy, lang) {
+  const start = formatDate(policy.effective_date, lang) || '—';
+  const end = formatDate(policy.expiration_date, lang) || '—';
+  return start + ' – ' + end;
 }
 
-function InsurancePaymentPolicy({policy,customer,t,sample,expandable,defaultOpen}) {
- const [copied,setCopied]=useState('');
- const carrier=policy.carriers||{};const payment=safeHttps(carrier.customer_payment_url), paymentPhone=safePhone(carrier.payment_phone);
- const rows=[['policy_number',t('Número de póliza','Policy number'),policy.policy_number],['zip',t('Código postal (ZIP)','ZIP code'),customer?.zip],['last_name',t('Apellido','Last name'),customer?.last_name]].filter(([,,value])=>typeof value==='string'&&value.trim());
- const copy=async (value)=>{try{await navigator.clipboard.writeText(value);setCopied(value);setTimeout(()=>setCopied(''),1800)}catch{setCopied('')}};
- const heading=<span><span className="mini-label">{t('SU PÓLIZA','YOUR POLICY')}</span><strong>{carrier.carrier_name||t('Aseguradora','Insurance company')}</strong><small>{policy.policy_number||t('Número de póliza no disponible','Policy number unavailable')}</small></span>;
- const content=<div className="policy-content"><div className="panel-top"><div>{customer?.first_name&&<p>{t('Hola, ','Hello, ')}{customer.first_name}</p>}</div><span className="status">{t('Activa','Active')}</span></div>
-   {rows.map(([key,label,value])=><div className="data-row" key={key}><span>{label}<strong>{value}</strong></span><button className="copy" type="button" aria-label={t('Copiar ','Copy ')+label} onClick={()=>copy(value)}><Copy size={15}/>{copied===value?t('¡Copiado!','Copied!'):t('Copiar','Copy')}</button></div>)}
-   <div className="data-row"><span>{t('Vigencia','Policy dates')}<strong>{policy.effective_date||'—'} – {policy.expiration_date||'—'}</strong></span></div>
-   {payment&&!sample&&<p className="security">{t('El pago se realiza en el sitio oficial de su aseguradora, no en Greenlite.','Payment is made on your insurance company’s official website, not on Greenlite.')}</p>}
-   {payment&&sample&&<div className="notice">{t('Esta póliza es ficticia. No se inicia sesión automáticamente. No ingrese datos bancarios para esta prueba.','This policy is fictional. You will not be signed in automatically. Do not enter payment details for this test.')}</div>}
-   {payment?<a className="button" href={payment} target="_blank" rel="noopener noreferrer">{sample?t('Abrir sitio de la aseguradora','Open insurance company website'):t('Ir a pagar seguro','Go to insurance payment')} <ExternalLink size={17}/></a>:<div className="notice">{t('El pago en línea no está disponible para esta póliza. Llámenos o escríbanos para recibir ayuda.','Online payment is unavailable for this policy. Call or message us for help.')}</div>}
-   {paymentPhone&&<a className="button secondary" href={'tel:'+paymentPhone}><Phone size={18}/>{t('Pagar por teléfono','Pay by phone')}</a>}
-  </div>;
- return expandable?<details className="policy-accordion" open={defaultOpen||undefined}><summary>{heading}<ChevronDown className="policy-chevron" size={22} aria-hidden="true"/></summary>{content}</details>:<section className="policy-accordion"><div className="policy-heading">{heading}</div>{content}</section>;
+function ContactOptions({ t, wa }) {
+  return (
+    <div className="panel account-help">
+      <p>{t('Llame a la oficina o escríbanos por WhatsApp para recibir ayuda.', 'Call the office or message us on WhatsApp for help.')}</p>
+      <a className="button" href={'tel:' + officePhone}>
+        <Phone size={18} aria-hidden="true" />
+        {t('Llamar a la oficina', 'Call the office')}
+      </a>
+      <a className="button secondary" href={wa} target="_blank" rel="noopener noreferrer">
+        <MessageCircle size={18} aria-hidden="true" />
+        WhatsApp
+      </a>
+    </div>
+  );
+}
+
+function PaymentExplainer({ t }) {
+  return (
+    <p className="payment-explainer">
+      <ExternalLink size={16} aria-hidden="true" />
+      <span>
+        {t(
+          'Se abrirá el sitio oficial de pago en una pestaña nueva. Regrese a esta pestaña cuando termine.',
+          'The official payment site opens in a new tab. Return to this tab when you are done.'
+        )}
+      </span>
+    </p>
+  );
+}
+
+function CardLinks({ url, t }) {
+  return (
+    <section className="panel card-document" aria-labelledby="card-document-title">
+      <h2 id="card-document-title">{t('Su tarjeta está lista', 'Your card is ready')}</h2>
+      <p>{t('Puede verla o abrir el PDF para guardarlo en su teléfono.', 'View the card or open the PDF to save it to your phone.')}</p>
+      <a className="button" href={url} target="_blank" rel="noopener noreferrer">
+        <ExternalLink size={17} aria-hidden="true" />
+        {t('Ver tarjeta', 'View card')}
+      </a>
+      <a className="button secondary" href={url} target="_blank" rel="noopener noreferrer" download>
+        <Download size={17} aria-hidden="true" />
+        {t('Descargar tarjeta (PDF)', 'Download card (PDF)')}
+      </a>
+    </section>
+  );
+}
+
+export default function LiveAccount({ route, session, t, wa, lang, sample = false }) {
+  const [simulated, setSimulated] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [copied, setCopied] = useState('');
+  const policies = Array.isArray(session.active_policies) ? session.active_policies : [];
+  const loans = Array.isArray(session.active_loans) ? session.active_loans : [];
+  const showLoan = ['pay-loan', 'renew-loan'].includes(route);
+  const collection = showLoan ? loans : policies;
+  const policy = policies[Math.min(index, policies.length - 1)];
+  const loan = loans[Math.min(index, loans.length - 1)];
+  const carrier = policy?.carriers || {};
+
+  async function copy(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(value);
+      setTimeout(() => setCopied(''), 1800);
+    } catch {
+      setCopied('');
+    }
+  }
+
+  if (!collection.length) {
+    return (
+      <>
+        <div className="panel">
+          <h2>
+            {showLoan
+              ? t('No encontramos un préstamo activo', 'We couldn’t find an active loan')
+              : t('No encontramos una póliza activa', 'We couldn’t find an active policy')}
+          </h2>
+          <p>{t('Estamos aquí para ayudarle.', 'We’re here to help.')}</p>
+        </div>
+        {route === 'renew-loan' && (sample || __PUBLIC_SERVICE_REQUESTS_ENABLED__) && (
+          <ServiceRequest type="renew_loan" t={t} lang={lang} sample={sample} />
+        )}
+        <ContactOptions t={t} wa={wa} />
+      </>
+    );
+  }
+
+  if (route === 'pay-insurance') {
+    return (
+      <div className="insurance-policies">
+        {policies.map((item, itemIndex) => (
+          <InsurancePaymentPolicy
+            key={(item.policy_number || 'policy') + '-' + itemIndex}
+            policy={item}
+            customer={session.customer}
+            t={t}
+            sample={sample}
+            expandable={policies.length > 1}
+            defaultOpen={itemIndex === 0}
+            lang={lang}
+          />
+        ))}
+        <ContactOptions t={t} wa={wa} />
+      </div>
+    );
+  }
+
+  const selector = collection.length > 1 && (
+    <div
+      className="choices policy-selector"
+      role="group"
+      aria-label={showLoan ? t('Seleccione un préstamo', 'Select a loan') : t('Seleccione una póliza', 'Select a policy')}
+    >
+      {collection.map((item, itemIndex) => (
+        <button
+          type="button"
+          className={'choice ' + (index === itemIndex ? 'chosen' : '')}
+          aria-pressed={index === itemIndex}
+          key={(item.loan_number || item.policy_number || 'item') + itemIndex}
+          onClick={() => setIndex(itemIndex)}
+        >
+          {showLoan ? item.loan_number : item.policy_number}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (showLoan) {
+    const payment = safeHttps(loan.payment_checkout_url);
+    return (
+      <>
+        {selector}
+        <section className="panel">
+          <span className="mini-label">{t('SU PRÉSTAMO', 'YOUR LOAN')}</span>
+          <h2>{loan.loan_number}</h2>
+          {formatMoney(loan.balance) && (
+            <div className="data-row">
+              <span>{t('Saldo', 'Balance')}<strong>{formatMoney(loan.balance)}</strong></span>
+            </div>
+          )}
+          {formatMoney(loan.min_payment) && (
+            <div className="data-row">
+              <span>{t('Pago sugerido', 'Suggested payment')}<strong>{formatMoney(loan.min_payment)}</strong></span>
+            </div>
+          )}
+          {loan.next_due_date && (
+            <div className="data-row">
+              <span>{t('Próximo pago', 'Next payment')}<strong>{formatDate(loan.next_due_date, lang) || loan.next_due_date}</strong></span>
+            </div>
+          )}
+        </section>
+
+        {route === 'renew-loan' && (sample || __PUBLIC_SERVICE_REQUESTS_ENABLED__) && (
+          <ServiceRequest type="renew_loan" t={t} lang={lang} sample={sample} />
+        )}
+        {route === 'pay-loan' && sample ? (
+          <button type="button" className="button" onClick={() => setSimulated(true)}>
+            {t('Probar pago', 'Test payment')}
+          </button>
+        ) : route === 'pay-loan' && payment ? (
+          <>
+            <PaymentExplainer t={t} />
+            <a className="button" href={payment} target="_blank" rel="noopener noreferrer">
+              {t('Ir a pagar préstamo', 'Go to loan payment')}
+              <ExternalLink size={17} aria-hidden="true" />
+            </a>
+          </>
+        ) : route === 'pay-loan' || (!sample && !__PUBLIC_SERVICE_REQUESTS_ENABLED__) ? (
+          <div className="notice">
+            {route === 'renew-loan'
+              ? t('Para consultar sobre una renovación, comuníquese con nuestra oficina.', 'To ask about a renewal, contact our office.')
+              : t('El pago en línea no está disponible.', 'Online payment is unavailable.')}
+          </div>
+        ) : null}
+        {simulated && (
+          <div className="notice" role="status">
+            {t('Pago de prueba: no se procesó ningún pago.', 'Test payment: no payment was processed.')}
+          </div>
+        )}
+        <ContactOptions t={t} wa={wa} />
+      </>
+    );
+  }
+
+  const portal = safeHttps(carrier.customer_portal_url);
+  const cardUrl = safeHttps(policy.id_card_pdf_url);
+  const rows = [
+    ['policy_number', t('Número de póliza', 'Policy number'), policy.policy_number],
+    ['zip', t('Código postal (ZIP)', 'ZIP code'), session.customer?.zip],
+    ['last_name', t('Apellido', 'Last name'), session.customer?.last_name],
+  ].filter(([, , value]) => typeof value === 'string' && value.trim());
+
+  return (
+    <>
+      {selector}
+      <section className="panel">
+        <div className="panel-top">
+          <div>
+            <span className="mini-label">{t('SU PÓLIZA', 'YOUR POLICY')}</span>
+            <h2>{carrier.carrier_name || t('Aseguradora', 'Insurance company')}</h2>
+            {session.customer?.first_name && <p>{t('Hola, ', 'Hello, ')}{session.customer.first_name}</p>}
+          </div>
+          <span className="status">{t('Activa', 'Active')}</span>
+        </div>
+        {rows.map(([key, label, value]) => (
+          <div className="data-row" key={key}>
+            <span>{label}<strong>{value}</strong></span>
+            <button
+              type="button"
+              className="copy"
+              aria-label={t('Copiar ', 'Copy ') + label}
+              onClick={() => copy(value)}
+            >
+              <Copy size={15} aria-hidden="true" />
+              {copied === value ? t('¡Copiado!', 'Copied!') : t('Copiar', 'Copy')}
+            </button>
+          </div>
+        ))}
+        {(route === 'insurance-card' || route === 'pay-insurance') && (
+          <div className="data-row">
+            <span>{t('Vigencia', 'Policy dates')}<strong>{formatPolicyDates(policy, lang)}</strong></span>
+          </div>
+        )}
+      </section>
+
+      {route === 'insurance-card' && (
+        cardUrl ? (
+          <CardLinks url={cardUrl} t={t} />
+        ) : (
+          <>
+            {(sample || __PUBLIC_SERVICE_REQUESTS_ENABLED__) ? (
+              <ServiceRequest
+                key={policy.policy_number}
+                type="id_card_request"
+                policy={policy.policy_number}
+                t={t}
+                lang={lang}
+                sample={sample}
+              />
+            ) : (
+              <div className="notice">
+                {t('La tarjeta no está disponible para verla aquí. Llámenos o escríbanos para solicitar una copia.', 'Your card is not available to view here. Call or message us to request a copy.')}
+              </div>
+            )}
+          </>
+        )
+      )}
+      {route === 'insurance-card' && portal && (
+        <a className="button secondary" href={portal} target="_blank" rel="noopener noreferrer">
+          {t('Abrir portal de mi aseguradora', 'Open insurance company portal')}
+          <ExternalLink size={17} aria-hidden="true" />
+        </a>
+      )}
+      {route === 'change-insurance' && (
+        (sample || __PUBLIC_SERVICE_REQUESTS_ENABLED__) ? (
+          <ServiceRequest
+            key={policy.policy_number}
+            type="change_insurance"
+            policy={policy.policy_number}
+            t={t}
+            lang={lang}
+            sample={sample}
+          />
+        ) : (
+          <div className="notice">
+            {t(
+              'Para solicitar un cambio, comuníquese con nuestra oficina. El cambio estará activo cuando un agente se lo confirme.',
+              'To request a change, contact our office. The change is active only after an agent confirms it.'
+            )}
+          </div>
+        )
+      )}
+      <ContactOptions t={t} wa={wa} />
+    </>
+  );
+}
+
+function InsurancePaymentPolicy({ policy, customer, t, sample, expandable, defaultOpen, lang }) {
+  const [copied, setCopied] = useState('');
+  const carrier = policy.carriers || {};
+  const payment = safeHttps(carrier.customer_payment_url);
+  const paymentPhone = safePhone(carrier.payment_phone);
+  const rows = [
+    ['policy_number', t('Número de póliza', 'Policy number'), policy.policy_number],
+    ['zip', t('Código postal (ZIP)', 'ZIP code'), customer?.zip],
+    ['last_name', t('Apellido', 'Last name'), customer?.last_name],
+  ].filter(([, , value]) => typeof value === 'string' && value.trim());
+
+  async function copy(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(value);
+      setTimeout(() => setCopied(''), 1800);
+    } catch {
+      setCopied('');
+    }
+  }
+
+  const heading = (
+    <span className="policy-heading-copy">
+      <span className="mini-label">{t('SU PÓLIZA', 'YOUR POLICY')}</span>
+      <strong>{carrier.carrier_name || t('Aseguradora', 'Insurance company')}</strong>
+      <small>{policy.policy_number || t('Número de póliza no disponible', 'Policy number unavailable')}</small>
+    </span>
+  );
+
+  const content = (
+    <div className="policy-content">
+      <div className="panel-top">
+        <div>{customer?.first_name && <p>{t('Hola, ', 'Hello, ')}{customer.first_name}</p>}</div>
+        <span className="status">{t('Activa', 'Active')}</span>
+      </div>
+      {rows.map(([key, label, value]) => (
+        <div className="data-row" key={key}>
+          <span>{label}<strong>{value}</strong></span>
+          <button
+            type="button"
+            className="copy"
+            aria-label={t('Copiar ', 'Copy ') + label}
+            onClick={() => copy(value)}
+          >
+            <Copy size={15} aria-hidden="true" />
+            {copied === value ? t('¡Copiado!', 'Copied!') : t('Copiar', 'Copy')}
+          </button>
+        </div>
+      ))}
+      <div className="data-row">
+        <span>{t('Vigencia', 'Policy dates')}<strong>{formatPolicyDates(policy, lang)}</strong></span>
+      </div>
+
+      {payment && sample && (
+        <div className="notice">
+          {t(
+            'Esta póliza es ficticia. El sitio de Alinsco se abrirá en otra pestaña; no ingrese datos bancarios para esta prueba.',
+            'This is a fictional policy. The Alinsco site opens in a new tab; do not enter payment details for this test.'
+          )}
+        </div>
+      )}
+      {payment ? (
+        <>
+          {!sample && (
+            <p className="payment-destination">
+              {t('El pago se realiza en el sitio oficial de su aseguradora, no en Greenlite.', 'Payment takes place on your insurer’s official site, not Greenlite.')}
+            </p>
+          )}
+          <PaymentExplainer t={t} />
+          <a className="button" href={payment} target="_blank" rel="noopener noreferrer">
+            {sample ? t('Abrir sitio de la aseguradora', 'Open insurance company website') : t('Ir a pagar mi seguro', 'Continue to insurance payment')}
+            <ExternalLink size={17} aria-hidden="true" />
+          </a>
+        </>
+      ) : (
+        <div className="notice">
+          {t('El pago en línea no está disponible para esta póliza. Llámenos o escríbanos para recibir ayuda.', 'Online payment is unavailable for this policy. Call or message us for help.')}
+        </div>
+      )}
+      {paymentPhone && (
+        <a className="button secondary" href={'tel:' + paymentPhone}>
+          <Phone size={18} aria-hidden="true" />
+          {t('Pagar por teléfono', 'Pay by phone')}
+        </a>
+      )}
+    </div>
+  );
+
+  return expandable ? (
+    <details className="policy-accordion" open={defaultOpen || undefined}>
+      <summary>
+        {heading}
+        <ChevronDown className="policy-chevron" size={22} aria-hidden="true" />
+      </summary>
+      {content}
+    </details>
+  ) : (
+    <section className="policy-accordion">
+      <div className="policy-heading">{heading}</div>
+      {content}
+    </section>
+  );
 }
