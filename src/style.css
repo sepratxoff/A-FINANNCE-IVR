@@ -245,3 +245,8 @@ body{background:var(--page-warm)}
   .menu-card,.home-group-chevron{transition:none}
   .menu-card:hover,.menu-card:active{transform:none}
 }
+
+/* Keep the fixed help controls above Android's three-button or gesture navigation area. */
+:root{--mobile-bottom-inset:env(safe-area-inset-bottom,0px)}
+.android-device{--mobile-bottom-inset:max(env(safe-area-inset-bottom,0px),32px)}
+.help-inner{padding-bottom:calc(8px + var(--mobile-bottom-inset,0px))}

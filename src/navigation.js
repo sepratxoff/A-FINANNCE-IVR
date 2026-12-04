@@ -1,5 +1,14 @@
 const SUPPORTED_LANGUAGES = new Set(['es', 'en']);
 
+export function applyPlatformSafeAreaClass(view) {
+  const root = view?.document?.documentElement;
+  if (!root?.classList) return false;
+
+  const isAndroid = /android/i.test(view.navigator?.userAgent || '');
+  root.classList.toggle('android-device', isAndroid);
+  return isAndroid;
+}
+
 export function normalizeRoutePath(pathname) {
   if (typeof pathname !== 'string' || !pathname) return '/';
 
