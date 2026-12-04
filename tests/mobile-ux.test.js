@@ -12,7 +12,7 @@ test('home menu puts three common tasks first and groups loans and help', async 
     const spanish = renderToStaticMarkup(React.createElement(HomeMenu, { t: (es) => es, onNavigate: () => {} }));
     const english = renderToStaticMarkup(React.createElement(HomeMenu, { t: (_es, en) => en, onNavigate: () => {} }));
 
-    assert.match(spanish, /ACCIONES FRECUENTES/);
+    assert.match(spanish, /LO MÁS SOLICITADO/);
     assert.match(spanish, /Pagar mi seguro/);
     assert.match(spanish, /Ver mi tarjeta de seguro/);
     assert.match(spanish, /Solicitar un cambio/);
@@ -23,7 +23,7 @@ test('home menu puts three common tasks first and groups loans and help', async 
     assert.match(spanish, /Préstamos/);
     assert.match(spanish, /Ayuda/);
     assert.doesNotMatch(spanish, /<details class="home-menu-group" open=/);
-    assert.match(english, /COMMON TASKS/);
+    assert.match(english, /POPULAR ACTIONS/);
     assert.match(english, /Pay insurance/);
     assert.match(english, /View my insurance card/);
     assert.match(english, /Request a policy change/);
