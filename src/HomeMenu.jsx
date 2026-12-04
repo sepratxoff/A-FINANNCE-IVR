@@ -1,4 +1,5 @@
 import React from 'react';
+import { buildRouteHref } from './navigation.js';
 import {
   Banknote,
   Car,
@@ -26,15 +27,28 @@ const primaryRoutes = ['pay-insurance', 'insurance-card', 'change-insurance'];
 const loanRoutes = ['pay-loan', 'renew-loan', 'apply-loan'];
 const helpRoutes = ['faq'];
 
-function MenuCard({ item, t, onNavigate }) {
+export function handleMenuNavigation(event, href, onNavigate) {
+  if (
+    !onNavigate || event.defaultPrevented || (event.button != null && event.button !== 0) ||
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+  ) return false;
+
+  event.preventDefault();
+  onNavigate(href);
+  return true;
+}
+
+function MenuCard({ item, t, onNavigate, search, lang }) {
   const [slug, Icon, spanish, spanishDescription, english, englishDescription, color] = item;
+  const href = buildRouteHref('/' + slug, search, lang);
+  const navigate = (event) => handleMenuNavigation(event, href, onNavigate);
 
   return (
-    <button
-      type="button"
+    <a
       className="menu-card"
       data-route={slug}
-      onClick={() => onNavigate('/' + slug)}
+      href={href}
+      onClick={navigate}
     >
       <span className={'tile ' + color} aria-hidden="true">
         <Icon size={24} strokeWidth={2} />
@@ -44,11 +58,11 @@ function MenuCard({ item, t, onNavigate }) {
         <small>{t(spanishDescription, englishDescription)}</small>
       </span>
       <ChevronRight className="chevron" size={20} aria-hidden="true" />
-    </button>
+    </a>
   );
 }
 
-function MenuGroup({ icon: Icon, color, title, description, count, items: groupItems, t, onNavigate }) {
+function MenuGroup({ icon: Icon, color, title, description, count, items: groupItems, t, onNavigate, search, lang }) {
   return (
     <details className="home-menu-group">
       <summary className="home-menu-summary">
@@ -64,14 +78,14 @@ function MenuGroup({ icon: Icon, color, title, description, count, items: groupI
       </summary>
       <div className="menu home-menu-sublist">
         {groupItems.map((item) => (
-          <MenuCard key={item[0]} item={item} t={t} onNavigate={onNavigate} />
+          <MenuCard key={item[0]} item={item} t={t} onNavigate={onNavigate} search={search} lang={lang} />
         ))}
       </div>
     </details>
   );
 }
 
-export default function HomeMenu({ t, onNavigate }) {
+export default function HomeMenu({ t, onNavigate, search = '', lang }) {
   const findRoutes = (routes) => routes.map((slug) => items.find((item) => item[0] === slug)).filter(Boolean);
   const primaryItems = findRoutes(primaryRoutes);
   const loanItems = findRoutes(loanRoutes);
@@ -88,7 +102,7 @@ export default function HomeMenu({ t, onNavigate }) {
         </div>
         <div className="menu">
           {primaryItems.map((item) => (
-            <MenuCard key={item[0]} item={item} t={t} onNavigate={onNavigate} />
+            <MenuCard key={item[0]} item={item} t={t} onNavigate={onNavigate} search={search} lang={lang} />
           ))}
         </div>
       </section>
@@ -102,6 +116,8 @@ export default function HomeMenu({ t, onNavigate }) {
         items={loanItems}
         t={t}
         onNavigate={onNavigate}
+        search={search}
+        lang={lang}
       />
       <MenuGroup
         icon={CircleHelp}
@@ -112,6 +128,8 @@ export default function HomeMenu({ t, onNavigate }) {
         items={helpItems}
         t={t}
         onNavigate={onNavigate}
+        search={search}
+        lang={lang}
       />
     </div>
   );

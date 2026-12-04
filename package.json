@@ -16,5 +16,8 @@
     "react": "latest",
     "react-dom": "latest",
     "vite": "latest"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
   }
 }

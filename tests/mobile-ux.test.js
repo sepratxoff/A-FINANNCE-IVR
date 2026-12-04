@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { routeForPath } from '../src/navigation.js';
 
 test('home menu puts three common tasks first and groups loans and help', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   try {
-    const { default: HomeMenu } = await vite.ssrLoadModule('/src/HomeMenu.jsx');
+    const { default: HomeMenu, handleMenuNavigation, items } = await vite.ssrLoadModule('/src/HomeMenu.jsx');
     const spanish = renderToStaticMarkup(React.createElement(HomeMenu, { t: (es) => es, onNavigate: () => {} }));
     const english = renderToStaticMarkup(React.createElement(HomeMenu, { t: (_es, en) => en, onNavigate: () => {} }));
 
@@ -28,6 +29,40 @@ test('home menu puts three common tasks first and groups loans and help', async 
     assert.match(english, /Request a policy change/);
     assert.match(english, /Loans/);
     assert.match(english, /Help/);
+
+    const expectedRoutes = [
+      'pay-insurance', 'insurance-card', 'change-insurance',
+      'pay-loan', 'renew-loan', 'apply-loan', 'faq',
+    ];
+    for (const route of expectedRoutes) {
+      assert.equal(routeForPath('/' + route + '/', items)?.[0], route);
+    }
+    assert.equal(routeForPath('/not-a-menu-route', items), null);
+
+    const links = [...spanish.matchAll(/<a class="menu-card" data-route="([^"]+)" href="([^"]+)"/g)];
+    assert.deepEqual(links.map(([, route]) => route), expectedRoutes);
+    assert.deepEqual(links.map(([, , href]) => href), expectedRoutes.map((route) => '/' + route));
+
+    const navigated = [];
+    for (const [, , href] of links) {
+      const event = { button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+      assert.equal(handleMenuNavigation(event, href, (target) => navigated.push(target)), true);
+      assert.equal(event.defaultPrevented, true);
+    }
+    assert.deepEqual(navigated, expectedRoutes.map((route) => '/' + route));
+
+    const localized = renderToStaticMarkup(React.createElement(HomeMenu, {
+      t: (_es, en) => en,
+      search: '?src=qr&lang=es',
+      lang: 'en',
+      onNavigate: () => {},
+    }));
+    const localizedLinks = [...localized.matchAll(/<a class="menu-card" data-route="([^"]+)" href="([^"]+)"/g)];
+    assert.deepEqual(localizedLinks.map(([, , href]) => href.replaceAll('&amp;', '&')), expectedRoutes.map((route) => '/' + route + '?src=qr&lang=en'));
+
+    const modifiedClick = { button: 0, ctrlKey: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    assert.equal(handleMenuNavigation(modifiedClick, '/faq', () => assert.fail('modified clicks should use the browser default')), false);
+    assert.equal(modifiedClick.defaultPrevented, false);
   } finally {
     await vite.close();
   }
