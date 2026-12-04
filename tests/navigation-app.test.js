@@ -44,6 +44,10 @@ function captureGlobals(view) {
 
 test('each home-menu option replaces the page instead of leaving home content above it', async () => {
   const view = new Window({ url: 'http://portal.test/insurance-card/?lang=en' });
+  Object.defineProperty(view.navigator, 'userAgent', {
+    configurable: true,
+    value: 'Mozilla/5.0 (Linux; Android 15; Mobile)',
+  });
   view.document.body.innerHTML = '<div id="root"></div>';
   view.ResizeObserver = class {
     observe() {}
@@ -75,6 +79,7 @@ test('each home-menu option replaces the page instead of leaving home content ab
     });
 
     const document = view.document;
+    assert.equal(document.documentElement.classList.contains('android-device'), true);
     const assertOnlyRoute = (slug, heading) => {
       assert.equal(view.location.pathname.replace(/\/$/, '') || '/', '/' + slug);
       assert.equal(document.querySelectorAll('main.app').length, 1);

@@ -11,7 +11,7 @@ import LegalLinks from './LegalLinks.jsx';
 import PhoneGate from './PhoneGate.jsx';
 import {homeView} from './home-view.js';
 import {loadDemoAccounts,sampleSession} from './demo-accounts.js';
-import {pushRoute, readRouteLocation, resetScrollPosition, routeForPath, subscribeToPopState} from './navigation.js';
+import {applyPlatformSafeAreaClass, pushRoute, readRouteLocation, resetScrollPosition, routeForPath, subscribeToPopState} from './navigation.js';
 
 const phone='+19039385626';
 function App(){
@@ -24,6 +24,7 @@ function App(){
  useEffect(()=>{if(!session)return;const expires=Number(session.expires_at)*1000;if(!Number.isFinite(expires)){setSession(null);return}const check=()=>{if(Date.now()>=expires){setSession(null);setSessionExpired(true)}};check();const timer=setTimeout(check,Math.max(0,expires-Date.now()));document.addEventListener('visibilitychange',check);window.addEventListener('focus',check);return()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',check);window.removeEventListener('focus',check)}},[session]);
  useEffect(()=>{const update=()=>{setHelpbarHeight(helpbarRef.current?.offsetHeight||0);setShowScrollHint(path==='/' && window.scrollY<10 && document.documentElement.scrollHeight>window.innerHeight+10)};update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);const observer=new ResizeObserver(update);if(helpbarRef.current)observer.observe(helpbarRef.current);return()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update);observer.disconnect()}},[path,lang]);
  useEffect(()=>subscribeToPopState(window,{onPathChange:setPath,onLanguageChange:setLang,fallbackLanguage:()=>localStorage.getItem('lang')||'es'}),[]);
+ useLayoutEffect(()=>{applyPlatformSafeAreaClass(window)},[]);
  useLayoutEffect(()=>{resetScrollPosition(window)},[path]);
  function go(p){setPath(pushRoute(window,p,lang))}
  function language(l){if(l!=='en'&&l!=='es')return;setLang(l);const u=new URL(window.location.href);u.searchParams.set('lang',l);window.history.replaceState(window.history.state,'',u)}

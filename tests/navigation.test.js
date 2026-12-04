@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  applyPlatformSafeAreaClass,
   buildNavigationUrl,
   buildRouteHref,
   languageFromSearch,
@@ -148,4 +149,27 @@ test('scroll reset handles browser scroll roots and DOMs without scrollTo', () =
   resetScrollPosition(view);
   assert.equal(view.document.documentElement.scrollTop, 0);
   assert.equal(view.document.body.scrollTop, 0);
+});
+
+test('Android devices receive an extra bottom-nav safe-area class', () => {
+  const states = [];
+  const view = {
+    navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 15; Mobile)' },
+    document: {
+      documentElement: {
+        classList: {
+          toggle(name, enabled) {
+            states.push([name, enabled]);
+          },
+        },
+      },
+    },
+  };
+
+  assert.equal(applyPlatformSafeAreaClass(view), true);
+  assert.deepEqual(states.at(-1), ['android-device', true]);
+
+  view.navigator.userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
+  assert.equal(applyPlatformSafeAreaClass(view), false);
+  assert.deepEqual(states.at(-1), ['android-device', false]);
 });
