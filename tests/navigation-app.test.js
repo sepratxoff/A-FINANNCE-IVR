@@ -88,11 +88,13 @@ test('each home-menu option replaces the page instead of leaving home content ab
     // A deep link, including a trailing slash, must start directly on its page.
     assertOnlyRoute('insurance-card', 'View my insurance card');
     assert.ok(document.querySelector('.login-panel'), 'account destinations should show their own sign-in content');
+    assert.equal(document.querySelector('.brand-logo')?.alt, 'Green Lite Insurance Agency');
 
     // Confirm the language control remains synchronized with the URL and page copy.
     await click(document.querySelector('.language-options button'));
     assert.equal(new URLSearchParams(view.location.search).get('lang'), 'es');
     assert.equal(document.documentElement.lang, 'es');
+    assert.equal(document.querySelector('.brand-logo')?.alt, 'Agencia de seguros Green Lite');
     assert.equal(document.querySelector('.page-heading h1')?.textContent, 'Ver mi tarjeta de seguro');
     await click(document.querySelectorAll('.language-options button')[1]);
     assert.equal(new URLSearchParams(view.location.search).get('lang'), 'en');

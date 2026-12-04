@@ -1,26 +1,27 @@
 import React from 'react';
 import { buildRouteHref } from './navigation.js';
 import {
-  Banknote,
-  Car,
+  BadgeDollarSign,
+  CalendarClock,
+  CarFront,
   ChevronDown,
   ChevronRight,
-  CircleHelp,
-  CreditCard,
-  FilePlus2,
-  IdCard,
-  RefreshCw,
+  HandCoins,
+  MessageCircleQuestion,
+  ShieldUser,
+  ReceiptText,
+  WalletCards,
 } from 'lucide-react';
 
 // Keep route metadata in one place for the home menu, page headings, and QR kit.
 export const items = [
-  ['pay-insurance', CreditCard, 'Pagar mi seguro', 'Revise sus opciones de pago', 'Pay insurance', 'Review your payment options', 'green'],
-  ['renew-loan', RefreshCw, 'Renovar mi préstamo', 'Solicite renovar su préstamo', 'Renew my loan', 'Request a loan renewal', 'amber'],
-  ['pay-loan', Banknote, 'Pagar mi préstamo', 'Revise su saldo y opciones de pago', 'Pay my loan', 'Review your balance and payment options', 'amber'],
-  ['apply-loan', FilePlus2, 'Conocer opciones de préstamo', 'Comuníquese con nuestra oficina', 'Ask about a loan', 'Contact our office about loan options', 'amber'],
-  ['faq', CircleHelp, 'Preguntas frecuentes', 'Horarios, pagos y ayuda', 'Frequently asked questions', 'Hours, payments and help', 'slate'],
-  ['change-insurance', Car, 'Solicitar un cambio', 'Pida actualizar su póliza', 'Request a policy change', 'Ask us to update your policy', 'green'],
-  ['insurance-card', IdCard, 'Ver mi tarjeta de seguro', 'Vea o solicite una copia', 'View my insurance card', 'View or request a copy', 'green'],
+  ['pay-insurance', WalletCards, 'Pagar mi seguro', 'Revise sus opciones de pago', 'Pay insurance', 'Review your payment options', 'green'],
+  ['renew-loan', CalendarClock, 'Renovar mi préstamo', 'Solicite renovar su préstamo', 'Renew my loan', 'Request a loan renewal', 'amber'],
+  ['pay-loan', ReceiptText, 'Pagar mi préstamo', 'Revise su saldo y opciones de pago', 'Pay my loan', 'Review your balance and payment options', 'amber'],
+  ['apply-loan', BadgeDollarSign, 'Conocer opciones de préstamo', 'Comuníquese con nuestra oficina', 'Ask about a loan', 'Contact our office about loan options', 'amber'],
+  ['faq', MessageCircleQuestion, 'Preguntas frecuentes', 'Horarios, pagos y ayuda', 'Frequently asked questions', 'Hours, payments and help', 'slate'],
+  ['change-insurance', CarFront, 'Solicitar un cambio', 'Pida actualizar su póliza', 'Request a policy change', 'Ask us to update your policy', 'green'],
+  ['insurance-card', ShieldUser, 'Ver mi tarjeta de seguro', 'Vea o solicite una copia', 'View my insurance card', 'View or request a copy', 'green'],
 ];
 
 const primaryRoutes = ['pay-insurance', 'insurance-card', 'change-insurance'];
@@ -96,7 +97,7 @@ export default function HomeMenu({ t, onNavigate, search = '', lang }) {
       <section className="home-menu-section" aria-labelledby="common-actions-title">
         <div className="section-label">
           <h2 id="common-actions-title" className="section-label-title">
-            {t('ACCIONES FRECUENTES', 'COMMON TASKS')}
+            {t('LO MÁS SOLICITADO', 'POPULAR ACTIONS')}
           </h2>
           <span>{t('3 opciones', '3 actions')}</span>
         </div>
@@ -108,7 +109,7 @@ export default function HomeMenu({ t, onNavigate, search = '', lang }) {
       </section>
 
       <MenuGroup
-        icon={Banknote}
+        icon={HandCoins}
         color="amber"
         title={['Préstamos', 'Loans']}
         description={['Pagos, renovaciones y más', 'Payments, renewals and more']}
@@ -120,7 +121,7 @@ export default function HomeMenu({ t, onNavigate, search = '', lang }) {
         lang={lang}
       />
       <MenuGroup
-        icon={CircleHelp}
+        icon={MessageCircleQuestion}
         color="slate"
         title={['Ayuda', 'Help']}
         description={['Preguntas y respuestas', 'Questions and answers']}
