@@ -1,5 +1,5 @@
-import { admin, setup, body, fail, method, sameOrigin } from '../../../server/http.js';
-import { signStaffSession, staffCookie, staffEnabled, staffUuidPattern } from '../../../server/staff-auth.js';
+import { admin, setup, body, fail, method, sameOrigin } from './http.js';
+import { clearStaffCookie, resolveStaffMember, signStaffSession, staffCookie, staffEnabled, staffUuidPattern } from './staff-auth.js';
 
 function authConfig(env = process.env) {
   const urlValue = env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,9 +16,9 @@ function authConfig(env = process.env) {
   }
 }
 
-export function createHandler({ getDb = admin, isEnabled = staffEnabled, getConfig = authConfig,
+export function createLoginHandler({ getDb = admin, isEnabled = staffEnabled, getConfig = authConfig,
   fetcher = fetch } = {}) {
-  return async function handler(req, res) {
+  return async function login(req, res) {
     setup(res);
     if (!method(req, res, 'POST')) return;
     if (!sameOrigin(req)) return fail(res, 403, 'invalid_origin');
@@ -74,4 +74,31 @@ export function createHandler({ getDb = admin, isEnabled = staffEnabled, getConf
   };
 }
 
-export default createHandler();
+export function createLogoutHandler() {
+  return function logout(req, res) {
+    setup(res);
+    if (!method(req, res, 'POST')) return;
+    if (!sameOrigin(req)) return fail(res, 403, 'invalid_origin');
+    res.setHeader('Set-Cookie', clearStaffCookie());
+    return res.status(200).json({ ok: true });
+  };
+}
+
+export function createSessionHandler({ getDb = admin, isEnabled = staffEnabled } = {}) {
+  return async function session(req, res) {
+    setup(res);
+    if (!method(req, res, 'GET')) return;
+    if (!isEnabled()) return fail(res, 503, 'service_unavailable');
+    try {
+      const staff = await resolveStaffMember(req, getDb());
+      if (!staff) return res.status(200).json({ ok: true, authenticated: false });
+      return res.status(200).json({
+        ok: true,
+        authenticated: true,
+        staff: { id: staff.id, displayName: staff.display_name, role: staff.role },
+      });
+    } catch {
+      return fail(res, 503, 'service_unavailable');
+    }
+  };
+}

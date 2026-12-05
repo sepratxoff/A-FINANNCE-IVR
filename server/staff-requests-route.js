@@ -1,5 +1,5 @@
-import { admin, setup, body, fail, sameOrigin } from '../../server/http.js';
-import { resolveStaffMember, staffEnabled, staffUuidPattern } from '../../server/staff-auth.js';
+import { admin, setup, body, fail, sameOrigin } from './http.js';
+import { resolveStaffMember, staffEnabled, staffUuidPattern } from './staff-auth.js';
 
 const statuses = new Set(['new', 'in_progress', 'completed', 'all']);
 const priorities = new Set(['low', 'normal', 'high', 'urgent']);

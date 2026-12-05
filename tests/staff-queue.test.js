@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHandler } from '../api/staff/requests.js';
+import { createHandler } from '../server/staff-requests-route.js';
 import { signStaffSession, staffCookie } from '../server/staff-auth.js';
 
 const secret = 'staff-session-secret-for-queue-tests-at-least-32-bytes';

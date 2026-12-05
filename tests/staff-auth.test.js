@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHandler } from '../api/staff/auth/login.js';
-import { createHandler as createSessionHandler } from '../api/staff/auth/session.js';
+import { createLoginHandler as createHandler, createSessionHandler } from '../server/staff-auth-routes.js';
+import staffApiHandler from '../api/staff/[...path].js';
 import { getCookie } from '../server/security.js';
 import {
   clearStaffCookie,
@@ -131,4 +131,20 @@ test('staff session endpoint returns only the authorized staff identity', async 
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.data.staff, { id: staffId, displayName: 'Taylor Agent', role: 'staff' });
   assert.equal(res.data.authenticated, true);
+});
+
+test('staff catch-all routes preserve the existing auth endpoints', async () => {
+  const res = response();
+  await staffApiHandler({
+    method: 'POST',
+    url: '/not-the-route',
+    query: { path: ['auth', 'logout'] },
+    headers: { host: 'portal.test', origin: 'https://portal.test' },
+  }, res);
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['Set-Cookie'], /^gl_staff_session=/);
+
+  const missing = response();
+  await staffApiHandler({ method: 'GET', url: '/api/staff/unknown', headers: { host: 'portal.test' } }, missing);
+  assert.equal(missing.statusCode, 404);
 });
