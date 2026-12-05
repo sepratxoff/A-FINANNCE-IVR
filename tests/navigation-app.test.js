@@ -110,6 +110,14 @@ test('each home-menu option replaces the page instead of leaving home content ab
     assert.equal(document.querySelectorAll('main.app').length, 1);
     assert.equal(document.querySelectorAll('.home-menu').length, 1);
 
+    const staffButton = document.querySelector('.staff-home-button');
+    assert.ok(staffButton, 'the home hero should provide a staff entry point');
+    assert.equal(staffButton.textContent.trim(), 'Staff');
+    await click(staffButton);
+    assert.equal(view.location.pathname, '/staff/requests');
+    await click(document.querySelector('.back'));
+    assert.equal(document.querySelectorAll('.home-menu').length, 1);
+
     const options = [
       ['pay-insurance', 'Pay insurance', null],
       ['insurance-card', 'View my insurance card', null],
