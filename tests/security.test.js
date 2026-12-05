@@ -20,7 +20,7 @@ test('session endpoint scopes every query to the signed applicant',async()=>{
  const {createHandler:sessionMe}=await import('../api/session/me.js');process.env.SESSION_COOKIE_SECRET=secret;
  const filters=[];const records={applicants:{applicant_id:'customer-a',first_name:'Test',last_name:'User',zip:'75670'},policies:[],loans:[]};
  const db={from(table){return {select(){const query={eq(column,value){filters.push([table,column,value]);return this},maybeSingle(){return Promise.resolve({data:records[table],error:null})},then(resolve,reject){return Promise.resolve({data:records[table],error:null}).then(resolve,reject)}};return query}}}};
- const handler=sessionMe({isEnabled:()=>true,getDb:()=>db}),res=response();const token=signSession({applicantId:'customer-a'},secret);
+ const handler=sessionMe({isEnabled:()=>true,getDb:()=>db}),res=response();const token=signSession({applicantId:'customer-a',phoneVerified:true,verifiedPhone:'+19035551234'},secret);
  await handler({method:'GET',headers:{cookie:'gl_session='+token}},res);
  assert.equal(res.statusCode,200);assert.equal(res.data.authenticated,true);for(const table of ['applicants','policies','loans'])assert.ok(filters.some(([t,c,v])=>t===table&&c==='applicant_id'&&v==='customer-a'));
  const noSession=response();await handler({method:'GET',headers:{}},noSession);assert.deepEqual(noSession.data,{authenticated:false});
@@ -57,4 +57,15 @@ test('HEAD and known link preview bots never consume or sign in',async()=>{
 test('session expires exactly 30 minutes after sign-in and old cookies are invalidated',()=>{
  const token=signSession({applicantId:'example'},secret,0);assert.ok(verifySession(token,secret,1799999));assert.equal(verifySession(token,secret,1800000),null);
  const payload=Buffer.from(JSON.stringify({applicantId:'example',exp:86400})).toString('base64url');const old=payload+'.'+createHmac('sha256',secret).update(payload).digest('base64url');assert.equal(verifySession(old,secret,1),null);
+});
+
+test('existing phone-login and IVR magic-link sessions remain accepted for account data without OTP changes', async()=>{
+ const {createHandler:sessionMe}=await import('../api/session/me.js');
+ process.env.SESSION_COOKIE_SECRET=secret;
+ const handler=sessionMe({isEnabled:()=>true,getDb:()=>({from(table){let applicantId='';const result={eq(column,value){if(column==='applicant_id')applicantId=value;return this},maybeSingle(){return Promise.resolve({data:{applicant_id:applicantId,first_name:'Existing'},error:null})},then(resolve,reject){return Promise.resolve({data:table==='applicants'?{applicant_id:applicantId,first_name:'Existing'}:[],error:null}).then(resolve,reject)}};return{select(){return result}}}})});
+ for(const applicantId of ['existing-phone-login','existing-ivr-login']){
+  const token=signSession({applicantId},secret),res=response();
+  await handler({method:'GET',headers:{cookie:'gl_session='+token}},res);
+  assert.equal(res.statusCode,200);assert.equal(res.data.authenticated,true);assert.equal(res.data.customer.applicant_id,applicantId);assert.equal(res.data.phone_verified,undefined);
+ }
 });

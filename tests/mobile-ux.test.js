@@ -22,6 +22,8 @@ test('home menu puts three common tasks first and groups loans and help', async 
     assert.equal((spanish.match(/<details class="home-menu-group">/g) || []).length, 2);
     assert.match(spanish, /Préstamos/);
     assert.match(spanish, /Ayuda/);
+    assert.match(spanish, /Mis solicitudes/);
+    assert.match(english, /My requests/);
     assert.doesNotMatch(spanish, /<details class="home-menu-group" open=/);
     assert.match(english, /POPULAR ACTIONS/);
     assert.match(english, /Pay insurance/);
@@ -32,7 +34,7 @@ test('home menu puts three common tasks first and groups loans and help', async 
 
     const expectedRoutes = [
       'pay-insurance', 'insurance-card', 'change-insurance',
-      'pay-loan', 'renew-loan', 'apply-loan', 'faq',
+      'pay-loan', 'renew-loan', 'apply-loan', 'my-requests', 'faq',
     ];
     for (const route of expectedRoutes) {
       assert.equal(routeForPath('/' + route + '/', items)?.[0], route);

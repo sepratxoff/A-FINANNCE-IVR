@@ -117,6 +117,7 @@ test('each home-menu option replaces the page instead of leaving home content ab
       ['pay-loan', 'Pay my loan', 0],
       ['renew-loan', 'Renew my loan', 0],
       ['apply-loan', 'Ask about a loan', 0],
+      ['my-requests', 'My requests', 1],
       ['faq', 'Frequently asked questions', 1],
     ];
 

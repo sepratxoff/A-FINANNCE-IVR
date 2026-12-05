@@ -1,0 +1,21 @@
+{
+  "id": "/?lang=es",
+  "name": "Greenlite · Ayuda con su seguro",
+  "short_name": "Greenlite",
+  "description": "Ayuda sencilla en español para su seguro y sus pagos.",
+  "lang": "es-US",
+  "start_url": "/?lang=es&source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f1",
+  "theme_color": "#0d653c",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

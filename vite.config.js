@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
       __PUBLIC_APP_URL__: JSON.stringify(env.NEXT_PUBLIC_APP_URL || ''),
       __PUBLIC_PHONE_OTP_ENABLED__: JSON.stringify(env.NEXT_PUBLIC_PHONE_OTP_ENABLED === 'true'),
       __PUBLIC_SERVICE_REQUESTS_ENABLED__: JSON.stringify(env.NEXT_PUBLIC_SERVICE_REQUESTS_ENABLED === 'true'),
+      __PUBLIC_NOTIFICATIONS_ENABLED__: JSON.stringify(env.NEXT_PUBLIC_NOTIFICATIONS_ENABLED === 'true'),
       __PUBLIC_DEMO_MODE__: JSON.stringify(env.NEXT_PUBLIC_DEMO_MODE === 'true'),
     },
     server: { host: '0.0.0.0', allowedHosts: true },

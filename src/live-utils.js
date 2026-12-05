@@ -16,11 +16,12 @@ export function safePhone(value) {
   return digits.length === 11 && digits.startsWith('1') ? '+' + digits : null;
 }
 
-export function formatMoney(value) {
+export function formatMoney(value, language = 'es') {
   if (value === null || value === undefined || value === '') return null;
   const amount = Number(value);
+  const locale = language === 'es' ? 'es-US' : 'en-US';
   return Number.isFinite(amount) && amount >= 0
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+    ? new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(amount)
     : null;
 }
 
