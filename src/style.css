@@ -363,3 +363,11 @@ body{background:var(--page-warm)}
 .ticket-priority{display:inline-flex;align-items:center;border-radius:20px;padding:6px 9px;background:#eef2ef;color:#4b6254;font-size:9px;font-weight:800;white-space:nowrap}
 .ticket-priority.priority-high{background:#fff2dc;color:#8a5b08}
 .ticket-priority.priority-urgent{background:#ffebeb;color:#a83232}
+
+/* Give staff a clear entry point without obscuring the hero artwork. */
+.welcome .staff-home-button{position:absolute;z-index:3;top:12px;right:12px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:#fff8e7;color:#0d7042;font-size:10px;font-weight:800;box-shadow:0 3px 9px rgba(8,48,27,.16);transition:transform 160ms ease,background 160ms ease}
+.welcome .staff-home-button:hover{transform:translateY(-1px);background:#fff}
+.welcome .staff-home-button:active{transform:scale(.96)}
+.welcome .staff-home-button:focus-visible{outline:3px solid #f6d88e;outline-offset:3px}
+@media(max-width:360px){.welcome .staff-home-button{top:10px;right:10px;min-height:30px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.welcome .staff-home-button{transition:none}.welcome .staff-home-button:hover,.welcome .staff-home-button:active{transform:none}}
