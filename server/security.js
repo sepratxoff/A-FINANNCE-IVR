@@ -21,7 +21,13 @@ function sessionKey(secret) { if (typeof secret !== 'string' || Buffer.byteLengt
 export function signSession(data, secret, now=Date.now()) {
   const key=sessionKey(secret);
   if (typeof data.applicantId !== 'string' || !data.applicantId || data.applicantId.length>128) throw new Error('Invalid session');
-  const payload=Buffer.from(JSON.stringify({v:2,applicantId:data.applicantId,exp:Math.floor(now/1000)+SESSION_DURATION_SECONDS})).toString('base64url');
+  const payloadData={v:2,applicantId:data.applicantId,exp:Math.floor(now/1000)+SESSION_DURATION_SECONDS};
+  if (data.phoneVerified === true) {
+    if (typeof data.verifiedPhone !== 'string' || !/^\+1\d{10}$/.test(data.verifiedPhone)) throw new Error('Invalid verified phone');
+    payloadData.phoneVerified=true;
+    payloadData.verifiedPhone=data.verifiedPhone;
+  }
+  const payload=Buffer.from(JSON.stringify(payloadData)).toString('base64url');
   return payload+'.'+createHmac('sha256',key).update(payload).digest('base64url');
 }
 export function verifySession(cookie,secret,now=Date.now()) {
@@ -30,6 +36,8 @@ export function verifySession(cookie,secret,now=Date.now()) {
     const expected=createHmac('sha256',key).update(parts[0]).digest('base64url'); if(!safeEqual(parts[1],expected))return null;
     const data=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));
     if(data.v!==2||typeof data.applicantId!=='string'||!data.applicantId||data.applicantId.length>128||!Number.isSafeInteger(data.exp)||data.exp<=Math.floor(now/1000))return null;
+    if(data.phoneVerified!==undefined&&data.phoneVerified!==true)return null;
+    if(data.phoneVerified===true&&(typeof data.verifiedPhone!=='string'||!/^\+1\d{10}$/.test(data.verifiedPhone)))return null;
     return data;
   } catch { return null; }
 }

@@ -83,3 +83,42 @@ test('insurance payments render independent policy panels and safe fallbacks', a
     await vite.close();
   }
 });
+
+test('loan payment and renewal screens clarify amounts and agent review without a carrier preflight', async () => {
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: LiveAccount } = await vite.ssrLoadModule('/src/LiveAccount.jsx');
+    const t = (es) => es;
+    const session = {
+      customer: { first_name: 'Test', last_name: 'Example', zip: '75670' },
+      active_policies: [],
+      active_loans: [{
+        loan_number: 'LN-100',
+        balance: '1000.5',
+        min_payment: '75',
+        next_due_date: '2026-12-10',
+        renewal_eligible: false,
+        payment_checkout_url: 'https://lender.example/pay',
+      }],
+    };
+    const payment = renderToStaticMarkup(React.createElement(LiveAccount, {
+      route: 'pay-loan', session, t, wa: 'https://wa.me/19039385626', lang: 'es',
+    }));
+    assert.match(payment, /Pago mínimo registrado/);
+    assert.match(payment, /\$1,000\.50/);
+    assert.match(payment, /Próximo pago/);
+    assert.match(payment, /Copiar número de préstamo/);
+    assert.match(payment, /https:\/\/lender\.example\/pay/);
+    assert.match(payment, /target="_blank" rel="noopener noreferrer"/);
+    assert.doesNotMatch(payment, /what you.ll need|you.re leaving greenlite|preflight/i);
+
+    const renewal = renderToStaticMarkup(React.createElement(LiveAccount, {
+      route: 'renew-loan', session, t, wa: 'https://wa.me/19039385626', lang: 'es',
+    }));
+    assert.match(renewal, /Nuestros datos no muestran una renovación disponible por ahora/);
+    assert.match(renewal, /la oficina confirmará sus opciones/);
+    assert.match(renewal, /contacte|comuníquese con nuestra oficina/i);
+  } finally {
+    await vite.close();
+  }
+});

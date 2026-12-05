@@ -4,6 +4,7 @@ import {
   BadgeDollarSign,
   CalendarClock,
   CarFront,
+  ClipboardList,
   ChevronDown,
   ChevronRight,
   HandCoins,
@@ -20,13 +21,14 @@ export const items = [
   ['pay-loan', ReceiptText, 'Pagar mi préstamo', 'Revise su saldo y opciones de pago', 'Pay my loan', 'Review your balance and payment options', 'amber'],
   ['apply-loan', BadgeDollarSign, 'Conocer opciones de préstamo', 'Comuníquese con nuestra oficina', 'Ask about a loan', 'Contact our office about loan options', 'amber'],
   ['faq', MessageCircleQuestion, 'Preguntas frecuentes', 'Horarios, pagos y ayuda', 'Frequently asked questions', 'Hours, payments and help', 'slate'],
+  ['my-requests', ClipboardList, 'Mis solicitudes', 'Revise el estado de sus solicitudes', 'My requests', 'Check the status of your requests', 'slate'],
   ['change-insurance', CarFront, 'Solicitar un cambio', 'Pida actualizar su póliza', 'Request a policy change', 'Ask us to update your policy', 'green'],
   ['insurance-card', ShieldUser, 'Ver mi tarjeta de seguro', 'Vea o solicite una copia', 'View my insurance card', 'View or request a copy', 'green'],
 ];
 
 const primaryRoutes = ['pay-insurance', 'insurance-card', 'change-insurance'];
 const loanRoutes = ['pay-loan', 'renew-loan', 'apply-loan'];
-const helpRoutes = ['faq'];
+const helpRoutes = ['my-requests', 'faq'];
 
 export function handleMenuNavigation(event, href, onNavigate) {
   if (
@@ -125,7 +127,7 @@ export default function HomeMenu({ t, onNavigate, search = '', lang }) {
         color="slate"
         title={['Ayuda', 'Help']}
         description={['Preguntas y respuestas', 'Questions and answers']}
-        count={['1 opción', '1 option']}
+        count={['2 opciones', '2 options']}
         items={helpItems}
         t={t}
         onNavigate={onNavigate}

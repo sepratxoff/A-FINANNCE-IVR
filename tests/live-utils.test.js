@@ -21,7 +21,8 @@ test('handles missing and invalid balances without inventing zero', () => {
   assert.equal(formatMoney(''), null);
   assert.equal(formatMoney('bad'), null);
   assert.equal(formatMoney(-1), null);
-  assert.equal(formatMoney('1234.5'), '$1,234.50');
+  assert.equal(formatMoney('1234.5', 'es'), '$1,234.50');
+  assert.equal(formatMoney('1234.5', 'en'), '$1,234.50');
 });
 
 test('formats date-only policy dates consistently without timezone shifts', () => {

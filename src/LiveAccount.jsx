@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Download, ExternalLink, Phone, MessageCircle, ChevronDown } from 'lucide-react';
 import { safeHttps, safePhone, formatMoney, formatDate } from './live-utils.js';
 import ServiceRequest from './ServiceRequest.jsx';
+import CallbackRequest from './CallbackRequest.jsx';
 
 const officePhone = '+19039385626';
 
@@ -11,7 +12,7 @@ function formatPolicyDates(policy, lang) {
   return start + ' – ' + end;
 }
 
-function ContactOptions({ t, wa }) {
+function ContactOptions({ t, wa, route, lang, policyNumber, loanNumber, sample }) {
   return (
     <div className="panel account-help">
       <p>{t('Llame a la oficina o escríbanos por WhatsApp para recibir ayuda.', 'Call the office or message us on WhatsApp for help.')}</p>
@@ -23,6 +24,14 @@ function ContactOptions({ t, wa }) {
         <MessageCircle size={18} aria-hidden="true" />
         WhatsApp
       </a>
+      <CallbackRequest
+        t={t}
+        lang={lang}
+        sourceRoute={route}
+        policyNumber={policyNumber}
+        loanNumber={loanNumber}
+        enabled={!sample && __PUBLIC_SERVICE_REQUESTS_ENABLED__}
+      />
     </div>
   );
 }
@@ -58,7 +67,7 @@ function CardLinks({ url, t }) {
   );
 }
 
-export default function LiveAccount({ route, session, t, wa, lang, sample = false }) {
+export default function LiveAccount({ route, session, t, wa, lang, sample = false, onNavigate }) {
   const [simulated, setSimulated] = useState(false);
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState('');
@@ -92,9 +101,9 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
           <p>{t('Estamos aquí para ayudarle.', 'We’re here to help.')}</p>
         </div>
         {route === 'renew-loan' && (sample || __PUBLIC_SERVICE_REQUESTS_ENABLED__) && (
-          <ServiceRequest type="renew_loan" t={t} lang={lang} sample={sample} />
+          <ServiceRequest type="renew_loan" loanNumber={loan?.loan_number} t={t} lang={lang} sample={sample} onNavigate={onNavigate} />
         )}
-        <ContactOptions t={t} wa={wa} />
+        <ContactOptions t={t} wa={wa} route={route} lang={lang} sample={sample} policyNumber={showLoan ? undefined : policy?.policy_number} loanNumber={showLoan ? loan?.loan_number : undefined} />
       </>
     );
   }
@@ -114,7 +123,7 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
             lang={lang}
           />
         ))}
-        <ContactOptions t={t} wa={wa} />
+        <ContactOptions t={t} wa={wa} route={route} lang={lang} sample={sample} policyNumber={showLoan ? undefined : policy?.policy_number} loanNumber={showLoan ? loan?.loan_number : undefined} />
       </div>
     );
   }
@@ -141,20 +150,30 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
 
   if (showLoan) {
     const payment = safeHttps(loan.payment_checkout_url);
+    const balance = formatMoney(loan.balance, lang);
+    const minimumPayment = formatMoney(loan.min_payment, lang);
     return (
       <>
         {selector}
         <section className="panel">
-          <span className="mini-label">{t('SU PRÉSTAMO', 'YOUR LOAN')}</span>
-          <h2>{loan.loan_number}</h2>
-          {formatMoney(loan.balance) && (
+          <div className="loan-heading-row">
+            <div>
+              <span className="mini-label">{t('SU PRÉSTAMO', 'YOUR LOAN')}</span>
+              <h2>{loan.loan_number}</h2>
+            </div>
+            <button type="button" className="copy" aria-label={t('Copiar número de préstamo', 'Copy loan number')} onClick={() => copy(loan.loan_number)}>
+              <Copy size={15} aria-hidden="true" />
+              {copied === loan.loan_number ? t('¡Copiado!', 'Copied!') : t('Copiar', 'Copy')}
+            </button>
+          </div>
+          {balance && (
             <div className="data-row">
-              <span>{t('Saldo', 'Balance')}<strong>{formatMoney(loan.balance)}</strong></span>
+              <span>{t('Saldo', 'Balance')}<strong>{balance}</strong></span>
             </div>
           )}
-          {formatMoney(loan.min_payment) && (
+          {minimumPayment && (
             <div className="data-row">
-              <span>{t('Pago sugerido', 'Suggested payment')}<strong>{formatMoney(loan.min_payment)}</strong></span>
+              <span>{t('Pago mínimo registrado', 'Minimum payment on file')}<strong>{minimumPayment}</strong></span>
             </div>
           )}
           {loan.next_due_date && (
@@ -163,9 +182,19 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
             </div>
           )}
         </section>
+        {route === 'renew-loan' && loan.renewal_eligible === true && (
+          <div className="notice renewal-guidance">
+            {t('Nuestros datos indican que puede consultar una renovación. La oficina confirmará la elegibilidad y los términos; enviar una solicitud no es aprobación.', 'Our records indicate you can ask about a renewal. The office will confirm eligibility and terms; submitting a request is not an approval.')}
+          </div>
+        )}
+        {route === 'renew-loan' && loan.renewal_eligible === false && (
+          <div className="notice renewal-guidance">
+            {t('Nuestros datos no muestran una renovación disponible por ahora. Si cree que hay un error, puede pedir una revisión; la oficina confirmará sus opciones.', 'Our records do not show a renewal available right now. If you think this is an error, you can request a review; the office will confirm your options.')}
+          </div>
+        )}
 
         {route === 'renew-loan' && (sample || __PUBLIC_SERVICE_REQUESTS_ENABLED__) && (
-          <ServiceRequest type="renew_loan" t={t} lang={lang} sample={sample} />
+          <ServiceRequest type="renew_loan" loanNumber={loan?.loan_number} t={t} lang={lang} sample={sample} onNavigate={onNavigate} />
         )}
         {route === 'pay-loan' && sample ? (
           <button type="button" className="button" onClick={() => setSimulated(true)}>
@@ -191,7 +220,7 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
             {t('Pago de prueba: no se procesó ningún pago.', 'Test payment: no payment was processed.')}
           </div>
         )}
-        <ContactOptions t={t} wa={wa} />
+        <ContactOptions t={t} wa={wa} route={route} lang={lang} sample={sample} policyNumber={showLoan ? undefined : policy?.policy_number} loanNumber={showLoan ? loan?.loan_number : undefined} />
       </>
     );
   }
@@ -250,6 +279,7 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
                 t={t}
                 lang={lang}
                 sample={sample}
+                onNavigate={onNavigate}
               />
             ) : (
               <div className="notice">
@@ -274,6 +304,7 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
             t={t}
             lang={lang}
             sample={sample}
+            onNavigate={onNavigate}
           />
         ) : (
           <div className="notice">
@@ -284,7 +315,7 @@ export default function LiveAccount({ route, session, t, wa, lang, sample = fals
           </div>
         )
       )}
-      <ContactOptions t={t} wa={wa} />
+      <ContactOptions t={t} wa={wa} route={route} lang={lang} sample={sample} policyNumber={showLoan ? undefined : policy?.policy_number} loanNumber={showLoan ? loan?.loan_number : undefined} />
     </>
   );
 }

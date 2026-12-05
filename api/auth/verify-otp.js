@@ -9,7 +9,7 @@ export function createHandler({getDb=admin,isEnabled=otpEnabled,getConfig=config
   const {data:verified,error}=await db.rpc('portal_verify_otp',{p_phone:phone,p_hash:hash});if(error)throw error;
   if(verified!==true)return fail(res,400,'invalid_code');
   const applicantId=await findUniqueApplicant(db,phone);if(!applicantId)return fail(res,400,'invalid_code');
-  const session=signSession({applicantId},process.env.SESSION_COOKIE_SECRET);res.setHeader('Set-Cookie',cookie(session));return res.status(200).json({ok:true});
+  const session=signSession({applicantId,phoneVerified:true,verifiedPhone:phone},process.env.SESSION_COOKIE_SECRET);res.setHeader('Set-Cookie',cookie(session));return res.status(200).json({ok:true});
  }catch{return fail(res,503,'service_unavailable')}
 };}
 export default createHandler();
