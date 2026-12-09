@@ -47,6 +47,7 @@ test('staff dashboard requires an individual login and then shows callback conte
   view.document.body.innerHTML = '<div id="root"></div>';
   const calls = [];
   let loginBody;
+  let demoClicks = 0;
   const ticketId = '22222222-2222-4222-8222-222222222222';
   const staffId = '12345678-1234-4abc-8def-1234567890ab';
   const fetcher = async (url, options = {}) => {
@@ -85,7 +86,7 @@ test('staff dashboard requires an individual login and then shows callback conte
     const { default: StaffRequestQueue } = await vite.ssrLoadModule('/src/StaffRequestQueue.jsx');
     root = createRoot(view.document.getElementById('root'));
     await act(async () => {
-      root.render(React.createElement(StaffRequestQueue, { t: (es) => es, lang: 'es' }));
+      root.render(React.createElement(StaffRequestQueue, { t: (es) => es, lang: 'es', onDemo: () => { demoClicks += 1; } }));
       await wait();
       await wait();
     });
@@ -93,6 +94,12 @@ test('staff dashboard requires an individual login and then shows callback conte
     assert.ok(view.document.querySelector('#staff-password'));
     assert.equal(view.document.querySelector('#staff-token'), null);
     assert.match(view.document.body.textContent, /Solo las cuentas invitadas/);
+    assert.match(view.document.body.textContent, /Ver demostración con datos ficticios/);
+    await act(async () => {
+      view.document.querySelector('.staff-demo-entry').click();
+      await wait();
+    });
+    assert.equal(demoClicks, 1, 'the login page should offer a separate demo option');
 
     await setValue(view, view.document.querySelector('#staff-email'), 'morgan@example.test');
     await setValue(view, view.document.querySelector('#staff-password'), 'secure-password');
@@ -115,6 +122,39 @@ test('staff dashboard requires an individual login and then shows callback conte
     assert.ok(view.document.querySelector('#priority-' + ticketId));
     assert.ok(view.document.querySelector('#note-' + ticketId));
     assert.ok(calls.some((call) => call.url.startsWith('/api/staff/requests?')));
+  } finally {
+    if (root) await act(async () => root.unmount());
+    await vite.close();
+    view.happyDOM.abort();
+    restore();
+  }
+});
+
+test('disabled staff access still provides a safe demo entry point without enabling the real queue', async () => {
+  const view = new Window({ url: 'https://portal.test/staff/requests' });
+  view.document.body.innerHTML = '<div id="root"></div>';
+  let demoClicks = 0;
+  const fetcher = async () => ({ ok: false, status: 503, json: async () => ({ ok: false }) });
+  const restore = installGlobals(view, fetcher);
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  let root;
+  try {
+    const { default: StaffRequestQueue } = await vite.ssrLoadModule('/src/StaffRequestQueue.jsx');
+    root = createRoot(view.document.getElementById('root'));
+    await act(async () => {
+      root.render(React.createElement(StaffRequestQueue, {
+        t: (es) => es, lang: 'es', onDemo: () => { demoClicks += 1; },
+      }));
+      await wait();
+      await wait();
+    });
+    assert.match(view.document.body.textContent, /El acceso del equipo no está habilitado/);
+    assert.ok(view.document.querySelector('.staff-demo-entry'));
+    await act(async () => {
+      view.document.querySelector('.staff-demo-entry').click();
+      await wait();
+    });
+    assert.equal(demoClicks, 1);
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close();

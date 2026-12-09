@@ -57,7 +57,7 @@ function selectText(t, table, key, fallback = ['—', '—']) {
   return t(values[0], values[1]);
 }
 
-export default function StaffRequestQueue({ t, lang }) {
+export default function StaffRequestQueue({ t, lang, onDemo }) {
   const [authState, setAuthState] = useState('checking');
   const [staff, setStaff] = useState(null);
   const [email, setEmail] = useState('');
@@ -248,6 +248,9 @@ export default function StaffRequestQueue({ t, lang }) {
         <div className="panel" role="status">
           <h2>{t('El acceso del equipo no está habilitado', 'Staff access is not enabled')}</h2>
           <p>{t('Comuníquese con el administrador de Greenlite.', 'Contact the Greenlite administrator.')}</p>
+          {onDemo && <button type="button" className="button secondary staff-demo-entry" onClick={onDemo}>
+            {t('Ver demostración con datos ficticios', 'View demo with fictional data')}
+          </button>}
         </div>
       </section>
     );
@@ -296,6 +299,9 @@ export default function StaffRequestQueue({ t, lang }) {
             {authBusy ? t('Verificando...', 'Signing in...') : t('Entrar al equipo', 'Sign in to staff')}
           </button>
           <p className="staff-privacy-note">{t('Si necesita acceso, pida una invitación al administrador. No hay registro público.', 'Ask the administrator for an invitation if you need access. Public sign-up is disabled.')}</p>
+          {onDemo && <button type="button" className="button secondary staff-demo-entry" onClick={onDemo}>
+            {t('Ver demostración con datos ficticios', 'View demo with fictional data')}
+          </button>}
         </form>
       </section>
     );
