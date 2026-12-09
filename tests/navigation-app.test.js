@@ -16,7 +16,16 @@ async function click(element) {
   });
 }
 
-function captureGlobals(view) {
+async function waitForElement(document, selector) {
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const element = document.querySelector(selector);
+    if (element) return element;
+    await act(async () => { await waitForReact(); });
+  }
+  assert.fail(`expected ${selector} to render`);
+}
+
+function captureGlobals(view, fetcher = async () => ({ ok: false, status: 404, json: async () => null })) {
   const names = [
     'window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'Event',
     'MouseEvent', 'MutationObserver', 'Document', 'Text', 'Comment',
@@ -26,7 +35,7 @@ function captureGlobals(view) {
 
   for (const name of names) {
     let value;
-    if (name === 'fetch') value = async () => ({ ok: false, status: 404, json: async () => null });
+    if (name === 'fetch') value = fetcher;
     else if (name === 'ResizeObserver') value = view.ResizeObserver;
     else value = view[name];
     Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
@@ -115,6 +124,16 @@ test('each home-menu option replaces the page instead of leaving home content ab
     assert.equal(staffButton.textContent.trim(), 'Staff');
     await click(staffButton);
     assert.equal(view.location.pathname, '/staff/requests');
+    await waitForElement(document, '.staff-demo-entry');
+    assert.ok(document.querySelector('#staff-email'), 'the real staff queue stays behind its sign-in screen');
+    await click(document.querySelector('.staff-demo-entry'));
+    await waitForElement(document, '.staff-demo');
+    assert.equal(view.location.pathname, '/staff/demo');
+    assert.equal(document.querySelectorAll('.staff-demo-card').length, 4);
+    assert.match(document.querySelector('.staff-demo-notice').textContent, /Fictional sample data only/);
+    await click(document.querySelector('.staff-demo-actions button:last-child'));
+    assert.equal(view.location.pathname, '/staff/requests');
+    await waitForElement(document, '.staff-demo-entry');
     await click(document.querySelector('.back'));
     assert.equal(document.querySelectorAll('.home-menu').length, 1);
 
@@ -177,6 +196,33 @@ test('each home-menu option replaces the page instead of leaving home content ab
     assert.deepEqual(keyWarnings, [], 'React sibling keys must remain unique during route changes');
   } finally {
     console.error = originalConsoleError;
+    await vite.close();
+    view.happyDOM.abort();
+    restoreGlobals();
+  }
+});
+
+test('staff demo deep link opens without a staff login or any staff API requests', async () => {
+  const view = new Window({ url: 'http://portal.test/staff/demo/?lang=en' });
+  view.document.body.innerHTML = '<div id="root"></div>';
+  view.ResizeObserver = class { observe() {} disconnect() {} };
+  const calls = [];
+  const restoreGlobals = captureGlobals(view, async (url) => {
+    calls.push(String(url));
+    return { ok: false, status: 404, json: async () => null };
+  });
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  try {
+    await act(async () => {
+      await vite.ssrLoadModule('/src/main.jsx');
+      await waitForReact();
+    });
+    await waitForElement(view.document, '.staff-demo');
+    assert.equal(view.location.pathname, '/staff/demo/');
+    assert.equal(view.document.querySelectorAll('.staff-demo-card').length, 4);
+    assert.equal(view.document.querySelector('#staff-email'), null);
+    assert.equal(calls.some((url) => url.startsWith('/api/staff/')), false);
+  } finally {
     await vite.close();
     view.happyDOM.abort();
     restoreGlobals();

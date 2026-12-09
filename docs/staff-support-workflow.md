@@ -32,6 +32,10 @@ The `/staff/requests` desk combines service-request and callback tickets. Staff 
 
 The first callback form records a requested time window but does not integrate with a calendar or guarantee a slot. Do not represent it as an appointment. Customers are warned not to put Social Security, payment-card, or bank-account numbers in their note. Staff should keep notes concise and relevant and should not copy unnecessary financial information into them.
 
+## Public demo preview
+
+The home-page **Staff** button opens `/staff/requests`, where real staff access remains behind the invitation-only sign-in and server-side allowlist checks. A separate **View demo with fictional data** option opens `/staff/demo` without requiring login. This preview is intentionally public and contains only hard-coded fictional sample tickets and reserved fictional phone numbers. Filters, assignments, status/priority changes, and notes are simulated in browser state; the demo makes no staff API requests and changes reset when leaving or refreshing. Never add real customer information to this page or its fixtures. It is a UI preview, not access to the live staff queue.
+
 ## Required configuration and release gate
 
 - Keep `GREENLITE_ENABLE_CUSTOMER_API`, `GREENLITE_ENABLE_SERVICE_REQUESTS`, and `GREENLITE_ENABLE_STAFF_QUEUE` false until private-staging review and end-to-end validation are complete. Browser flags only control presentation and are not access control.
